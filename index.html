@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>루틴 확인 · LUKA의 하루</title>
 <meta name="theme-color" content="#FBF8F2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="루틴 확인">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="description" content="LUKA의 루틴·공부를 부모가 한눈에 확인하는 앱 (루틴 앱 구글 드라이브 백업 읽기 전용)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -749,10 +753,14 @@ async function loadData(force){
       });
     }).filter(Boolean);
     await Promise.all(jobs);
+    /* 콜드 스타트(첫 실행 8초+)로 몇 날이 실패하면 한 번만 다시 시도한다 */
+    let missing = days.filter(d => fileFor(d) && !snaps[d]);
+    for(const d of missing){ if(!snaps[d]) await fetchDay(d); }
+    missing = days.filter(d => fileFor(d) && !snaps[d]);
     status = 'live';
     lastLoad = Date.now();
     syncAt = hhmm(new Date());
-    errMsg = '';
+    errMsg = missing.length ? `${missing.length}일 기록을 받지 못했어요` : '';
   }catch(e){
     status = 'error';
     errMsg = String(e && e.message ? e.message : e) || '불러오지 못했어요';
@@ -1081,6 +1089,10 @@ function renderBanner(){
     show('error', '⚠️', '불러오지 못했어요',
       `${esc(errMsg)} — 주소·비밀키를 확인해 주세요`,
       [['다시 시도', 'primary', () => loadData(true)], ['연결 설정', '', openConn]]);
+  }else if(errMsg){
+    show('error', '⚠️', '일부 날짜를 불러오지 못했어요',
+      `${esc(errMsg)} — 새로고침하면 다시 시도해요`,
+      [['다시 시도', 'primary', () => loadData(true)]]);
   }else{
     b.hidden = true;
   }
