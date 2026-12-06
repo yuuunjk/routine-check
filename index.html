@@ -886,7 +886,8 @@ function rec(day){
     for(let i = 0; i < n; i++){
       items.push({ name: names[i] || `항목 ${i+1}`, done: tasks ? !!tasks[i] : false, time: (typeof tarr[i] === 'string' ? tarr[i] : '') });
     }
-    return { key, def, items, done: items.filter(x => x.done).length, total: items.length, hasSlot: !!slot || items.some(x => x.done) };
+    return { key, def, items, done: items.filter(x => x.done).length, total: items.length,
+             hasSlot: !!slot || items.some(x => x.done), mismatch: !!(tasks && tasks.length !== names.length) };
   }
   const morning = routine('morning');
   const after = routine('after');
@@ -1204,7 +1205,8 @@ function routineCard(kind, r){
   const cls = st === 'done' ? '' : st === 'ing' ? 'ing' : st === 'idle' ? 'idle' : 'miss';
   const open = ui.open[kind] !== false;
   const stamps = stampsOf(rr);
-  const footL = stamps.length ? `처음 ${stamps[0]} · 마지막 ${stamps[stamps.length-1]}`
+  const footL = rr.mismatch ? '예전 기록 · 항목 이름이 다를 수 있어요'
+    : stamps.length ? `처음 ${stamps[0]} · 마지막 ${stamps[stamps.length-1]}`
     : (rr.done === rr.total && rr.total ? '완료 시각 기록 없음' : (rr.done ? '일부 완료 · 시각 기록 없음' : '아직 기록 없음'));
   const footR = rr.done === rr.total ? `${rr.total}/${rr.total} 완료` : `${rr.total - rr.done}개 남음`;
   const pct = rr.total ? Math.round(rr.done / rr.total * 100) : 0;
