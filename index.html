@@ -140,6 +140,36 @@ h1,h2,h3{margin:0;font-weight:700}
 .tag-today{font-size:11.5px;font-weight:700;color:var(--sage)}
 .dacts{display:flex;align-items:center;gap:8px;flex:none;margin-left:4px}
 
+/* ---------- ⏳ 원격 윤박사 타임머신 (v1.1.0) ---------- */
+.tmbar{
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+  margin-top:8px;padding:7px 11px;border-radius:11px;
+  background:#F8F4EA;border:1px solid #E9DFC9;
+}
+.tmbar[data-s="pending"]{background:var(--sage-bg);border-color:var(--sage-line)}
+.tmbar .tmi{font-size:15px;line-height:1;flex:none}
+.tmbar .tmt{min-width:0;flex:1 1 300px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.tmbar .tmt b{font-size:12.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.tmbar .tmt span{font-size:11.5px;color:var(--muted);line-height:1.4}
+.tmbar[data-s="pending"] .tmt b{color:#2F5D45}
+.tmbar .tmb{display:flex;align-items:center;gap:7px;margin-left:auto;flex:none}
+.tmbar .btn{height:29px;font-size:12px}
+.tmbar .btn.open{border-color:#E0CEA2;background:#FDF6E4;color:#7C5E1E}
+.tmbar .btn.open:hover{background:#FAEFD3}
+.tmbar .btn.open:disabled{background:#FDF6E4;opacity:.45}
+.tmbar .btn.cancel{border-color:var(--sage-line);background:#fff;color:#2F5D45}
+.tmsg{flex:1 1 100%;font-size:11px;color:var(--muted);line-height:1.4}
+.tmsg:empty{display:none}
+.tmsg[data-k="ok"]{color:var(--sage)}
+.tmsg[data-k="err"]{color:var(--rose)}
+@media (max-width:560px){
+  .tmbar{padding:7px 10px;gap:6px}
+  .tmbar .tmt{flex:1 1 100%;gap:2px}
+  .tmbar .tmt b{white-space:normal}
+  .tmbar .tmb{width:100%;margin-left:0}
+  .tmbar .tmb .btn{flex:1}
+}
+
 /* week strip */
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:8px}
 .wk{
@@ -450,7 +480,7 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
         </svg>
       </span>
       <div class="btext">
-        <b>루틴 확인 <span class="ver" id="verChip">v1.0.0</span><span class="demo" id="demoChip" hidden>예시</span></b>
+        <b>루틴 확인 <span class="ver" id="verChip">v1.1.0</span><span class="demo" id="demoChip" hidden>예시</span></b>
         <span id="brandSub">LUKA의 하루를 한눈에 · 부모용 확인</span>
       </div>
     </div>
@@ -484,6 +514,12 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
         <button class="btn" id="calBtn" aria-expanded="false">달력</button>
       </div>
     </div>
+    <div class="tmbar" id="tmBar" data-s="idle" hidden>
+      <span class="tmi" aria-hidden="true">⏳</span>
+      <span class="tmt"><b id="tmTitle">윤박사 타임머신</b><span id="tmDesc">이 날 루틴을 태블릿에서 다시 도전하게 열어 줘요</span></span>
+      <span class="tmb"><button class="btn open" type="button" id="tmBtn">이 날 열어주기</button></span>
+      <span class="tmsg" id="tmMsg" role="status" aria-live="polite"></span>
+    </div>
     <div class="week" id="week" role="group" aria-label="이번 주 기록"></div>
 
     <div class="cal" id="cal" hidden>
@@ -509,7 +545,7 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
   <div class="lower" id="lower"></div>
 
   <footer class="foot">
-    <span class="l"><i aria-hidden="true"></i>routine-check v1.0.0 · 루틴 앱 드라이브 백업 <b>읽기 전용</b> · 아무것도 바꾸지 않아요</span>
+    <span class="l"><i aria-hidden="true"></i>routine-check <b id="verFoot">v1.1.0</b> · 루틴 앱 드라이브 백업 · 기록은 읽기만 · 타임머신 열기 신호만 보내요</span>
     <span class="r" id="footRight"></span>
   </footer>
 
@@ -562,10 +598,20 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
      · state.study.mealDates · selfDates · state.mind
    루틴 앱의 날짜 키는 '2026-12-6' 처럼 0 을 붙이지 않고, 백업 파일 이름은
    '2026-12-06' 처럼 붙입니다 — 두 모양을 모두 찾습니다.
+
+   v1.1.0 — ⏳ 이 날 윤박사 타임머신 열어주기
+   · 날짜 카드의 [⏳ 이 날 열어주기] 를 누르면 그날 루틴을 태블릿에서 **부모 비번 없이**
+     다시 도전하게 열어 달라는 신호를 드라이브 백업 폴더에 하나 남깁니다.
+   · 신호는 백업과 같은 통로(Apps Script backupSave · day=2099-12-31)를 씁니다 —
+     스크립트를 새로 붙여 넣지 않아도 되고, 이 예약 날짜 파일은 두 앱의 백업 목록·복원·
+     최근 백업 어디에도 나오지 않습니다.
+   · 보내는 내용: { targetDay:'2026-12-04', mode:'school', routines:['morning','night'], requestedAt }
+   · [취소] 는 같은 자리에 '지워짐' 신호를 덮어써서 태블릿이 열지 않게 합니다.
+   · 기록(루틴·공부·보너스)은 지금처럼 읽기만 합니다.
    ===================================================================== */
 'use strict';
 
-const APP_VERSION = 'v1.0.0';
+const APP_VERSION = 'v1.1.0';
 const URL_KEY = 'routineCheck.url.v1';
 const SECRET_KEY = 'routineCheck.key.v1';
 
@@ -717,6 +763,7 @@ function normFile(f){
   let day = String(f.day || '');
   if(!day){ const m = name.match(/(\d{4})-(\d{2})-(\d{2})/); if(m) day = `${m[1]}-${m[2]}-${m[3]}`; }
   if(!day) return null;
+  if(day === RTM_DAY) return null;      /* v1.1.0 — 타임머신 신호 자리는 백업 목록에 내보이지 않는다 */
   const at = f.modified ? Date.parse(f.modified) : (f.at != null ? Number(f.at) : 0);
   return { day, name: name || `luka-backup-${day}.json`, size: Number(f.size) || 0,
            modified: f.modified || '', at: isFinite(at) ? at : 0 };
@@ -766,6 +813,7 @@ async function loadData(force){
     errMsg = String(e && e.message ? e.message : e) || '불러오지 못했어요';
   }
   loading = false;
+  if(status === 'live'){ try{ await rtmLoad(); }catch(e){} }
   renderAll();
 }
 const reqDays = new Set();
@@ -1381,6 +1429,7 @@ function renderAll(){
   renderBanner();
   renderSync();
   renderDateBar();
+  renderTmBar();
   renderWeek();
   renderSummary();
   renderRoutines();
@@ -1393,11 +1442,141 @@ function renderAll(){
 }
 
 /* =====================================================================
+   v1.1.0 — ⏳ 원격 윤박사 타임머신
+   ---------------------------------------------------------------------
+   · 신호는 백업과 같은 통로를 쓴다 — GET backupGet&day=2099-12-31 (JSONP),
+     POST backupSave&day=2099-12-31 (text/plain · no-cors 라 응답은 안 읽고, 잠시 뒤 GET 으로 확인).
+   · 스크립트·저장소에는 비밀키가 들어가지 않는다(이 기기 localStorage 의 연결 정보만).
+   ===================================================================== */
+const RTM_DAY = '2099-12-31';        // 신호 전용 예약 날짜 (백업 목록에서는 숨긴다)
+let rtmSig = null;                   // { targetDay, mode, routines, requestedAt, at }
+let rtmBusy = false;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+function rtmTodayIso(){ return todayKey(); }
+function rtmKo(day){
+  const d = parseYmd(day);
+  return `${d.getMonth()+1}월 ${d.getDate()}일`;
+}
+function rtmPost(state, cb){
+  if(!baseEndpoint()){ if(cb) cb(false); return; }
+  const body = JSON.stringify({ app:'luka-remote-tm', version:1, savedAt:new Date().toISOString(), state });
+  let done = false;
+  const fin = ok => { if(done) return; done = true; if(cb) cb(ok); };
+  try{
+    const url = endpoint({ action:'backupSave', day:RTM_DAY, _:Date.now() });
+    const r = fetch(url, { method:'POST', mode:'no-cors', cache:'no-store', keepalive:true,
+                           headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body });
+    if(r && typeof r.then === 'function') r.then(() => fin(true)).catch(() => fin(false));
+    else fin(true);
+  }catch(e){ fin(false); }
+}
+async function rtmLoad(){
+  rtmSig = null;
+  if(!baseEndpoint()) return;
+  const r = await api({ action:'backupGet', day:RTM_DAY });
+  if(!(r.ok && r.data && r.data.ok !== false)) return;
+  const data = (r.data && r.data.data) || {};
+  const st = (data && data.state && typeof data.state === 'object') ? data.state : null;
+  if(!st || st.cleared || !st.targetDay) return;
+  const day = String(st.targetDay);
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
+  rtmSig = {
+    targetDay: day,
+    mode: String(st.mode || ''),
+    routines: Array.isArray(st.routines) ? st.routines.filter(k => /^(morning|after|night)$/.test(k)) : [],
+    requestedAt: String(st.requestedAt || '')
+  };
+}
+function rtmSetMsg(kind, text){
+  const el = $('tmMsg');
+  if(!el) return;
+  el.dataset.k = kind || '';
+  el.textContent = text || '';
+}
+function rtmPendingLabel(){
+  const d = parseYmd(rtmSig.targetDay);
+  return `${d.getMonth()+1}월 ${d.getDate()}일`;
+}
+function rtmRoutinesFor(day){
+  const r = rec(day);
+  const all = ['morning','after','night'].filter(k => r[k] && r[k].total > 0);
+  const left = all.filter(k => r[k].done < r[k].total);
+  return left.length ? left : all;
+}
+async function rtmOpen(){
+  if(rtmBusy) return;
+  if(!savedUrl || status !== 'live'){ rtmSetMsg('err', '먼저 위의 ⚙️ 연결 설정에서 루틴 앱 드라이브에 연결해 주세요.'); return; }
+  const r = rec(ui.sel);
+  if(!r.exists){ rtmSetMsg('err', '이 날은 기록이 없어 열 수 없어요.'); return; }
+  const ko = rtmKo(ui.sel);
+  const routines = rtmRoutinesFor(ui.sel);
+  const prev = rtmSig ? `지금 ${rtmPendingLabel()} 타임머신이 대기 중이에요. 이 날짜로 바꿀까요?\n\n` : '';
+  const ok = window.confirm(`${prev}${ko} 루틴을 루카에게 열어 줄까요?\n\n태블릿 루틴 앱이 켜지면 “⏰ 엄마가 ${ko} 윤박사 타임머신을 열어 줬어요!” 안내가 뜨고,\n루카가 [지금 도전하기]를 누르면 부모 비번 없이 바로 들어가요.`);
+  if(!ok) return;
+  rtmBusy = true; rtmSetMsg('', ''); renderTmBar();
+  const payload = { targetDay: ui.sel, mode: r.mode, routines,
+                    requestedAt: new Date().toISOString(), by: `routine-check ${APP_VERSION}` };
+  const sent = await rtmPost({ ...payload });
+  await sleep(1800);
+  await rtmLoad();
+  rtmBusy = false;
+  const worked = !!(rtmSig && rtmSig.targetDay === payload.targetDay);
+  renderTmBar();
+  if(worked) rtmSetMsg('ok', `✅ ${ko} 타임머신을 열어 뒀어요`);
+  else if(!sent) rtmSetMsg('err', '보내지 못했어요 — 드라이브 연결을 확인하고 다시 눌러 주세요.');
+  else rtmSetMsg('err', '보냈는데 확인되지 않았어요 — 잠시 뒤 [🔄 새로고침]으로 확인해 주세요.');
+}
+async function rtmCancel(){
+  if(rtmBusy) return;
+  const ko = rtmSig ? rtmPendingLabel() : '';
+  if(!window.confirm(`${ko} 타임머신 열어 두기를 취소할까요?\n태블릿에 아직 안내가 떴다면 더 이상 뜨지 않아요.`)) return;
+  rtmBusy = true; rtmSetMsg('', ''); renderTmBar();
+  await rtmPost({ cleared:true, clearedAt:new Date().toISOString(), wasTargetDay: rtmSig ? rtmSig.targetDay : '' });
+  await sleep(1800);
+  await rtmLoad();
+  rtmBusy = false;
+  renderTmBar();
+  if(!rtmSig) rtmSetMsg('ok', '취소했어요 · 태블릿에 열어 둔 신호를 지웠어요');
+  else rtmSetMsg('err', '취소하지 못했어요 — 잠시 뒤 다시 눌러 주세요.');
+}
+function renderTmBar(){
+  const bar = $('tmBar'); if(!bar) return;
+  const connected = !!savedUrl && status === 'live';
+  const r = rec(ui.sel);
+  const canOpen = connected && r.exists;
+  const show = !!rtmSig || canOpen;
+  bar.hidden = !show;
+  if(!show) return;
+  const btn = $('tmBtn');
+  if(rtmSig){
+    bar.dataset.s = 'pending';
+    $('tmTitle').textContent = `타임머신 대기 중 (${rtmPendingLabel()})`;
+    $('tmDesc').textContent = '태블릿 루틴 앱이 켜지면 루카에게 “지금 도전하기” 안내가 떠요';
+    btn.textContent = '취소';
+    btn.className = 'btn cancel';
+    btn.disabled = rtmBusy;
+  }else{
+    bar.dataset.s = 'idle';
+    $('tmTitle').textContent = '윤박사 타임머신';
+    $('tmDesc').textContent = connected
+      ? `${rtmKo(ui.sel)} 루틴을 태블릿에서 다시 도전하게 열어 줘요`
+      : '연결하면 이 날 루틴을 태블릿에서 다시 도전하게 열어 줄 수 있어요';
+    btn.textContent = rtmBusy ? '보내는 중…' : '이 날 열어주기';
+    btn.className = 'btn open';
+    btn.disabled = rtmBusy || !canOpen;
+    if(!r.exists) $('tmDesc').textContent = '이 날은 기록이 없어 열 수 없어요';
+  }
+}
+$('tmBtn').addEventListener('click', () => { if(rtmSig) rtmCancel(); else rtmOpen(); });
+
+/* =====================================================================
    이벤트
    ===================================================================== */
 function selectDay(day, lazy){
   if(!day) return;
   ui.sel = day;
+  rtmSetMsg('', '');
   ui.open = { morning:true, after:true, night:true };
   closeCal();
   renderAll();
