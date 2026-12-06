@@ -974,8 +974,6 @@ function samplePayloads(){
     6:['수학 익힘책 5단원','영어 단어 20개','독서 30분']
   };
   const out = {};
-  const t = (hh) => hh;
-  const times = (arr) => arr.slice();
   const full = (n) => new Array(n).fill(true);
   const specs = {
     school: {
@@ -987,7 +985,6 @@ function samplePayloads(){
     }
   };
   const mk = (day, mode, opt) => {
-    const key = day.replace(/-0/g, '-').replace(/^(\d{4})-(\d)-(\d)$/, '$1-$2-$3');
     const unp = (() => { const [y,m,d] = day.split('-').map(Number); return `${y}-${m}-${d}`; })();
     const M = MODES[mode];
     const slots = {}, slotTimes = {};
@@ -1017,7 +1014,6 @@ function samplePayloads(){
     };
     return { app:'luka-dashboard', version:2, savedAt: `${day}T12:05:00+09:00`, state: st };
   };
-  const mkStudy = (d) => [d[0], d[1], d[2]];
   const s = specs.school;
   out[days[0]] = mk(days[0], 'school', { routine:{ morning:[full(7), s.morning[1]], after:[full(6), s.after[1]], night:[full(7), s.night[1]] },
     study:[s.study[0], s.study[1], s.study[2]], bonus:s.bonus, mind:3 });
@@ -1055,7 +1051,6 @@ function useSample(){
    렌더
    ===================================================================== */
 const $ = id => document.getElementById(id);
-const count = arr => arr.filter(Boolean).length;
 
 function renderSync(){
   const box = $('syncBox'), tx = $('syncText');
@@ -1180,11 +1175,6 @@ function renderSummary(){
   }).join('');
   $('sumTotal').innerHTML = `<b>${t.done}</b> / ${t.total} 완료`;
   $('sumTitle').textContent = isToday ? '오늘의 진행' : '이날의 진행';
-}
-function isEmptyRecord(r){
-  if(!r.exists) return true;
-  const t = dayTotals(r);
-  return t.done === 0 && !r.bonus.meal.on && !r.bonus.self.on && r.bonus.mind.n === 0;
 }
 function timeCell(item){
   if(item.done) return item.time ? `<span class="tm tnum">${esc(item.time)}</span>` : `<span class="tm nt">완료</span>`;
