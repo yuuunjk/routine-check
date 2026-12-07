@@ -1537,21 +1537,36 @@ function rtmPendingLabel(){
   const d = parseYmd(rtmSig.targetDay);
   return `${d.getMonth()+1}월 ${d.getDate()}일`;
 }
+const RTM_KN = { morning:'아침', after:'오후', night:'밤' };
 function rtmRoutinesFor(day){
   const r = rec(day);
   const all = ['morning','after','night'].filter(k => r[k] && r[k].total > 0);
+  /* v1.1.0-r4 — 오늘은 남은 것만 고르지 않고 아침·오후·밤을 한꺼번에 연다
+     (그날 아직 백업이 없어도 오늘 요일 기본 모드의 루틴을 그대로 연다). */
+  if(day === todayKey()) return all;
   const left = all.filter(k => r[k].done < r[k].total);
   return left.length ? left : all;
+}
+function rtmListKo(routines){
+  return routines.map(k => RTM_KN[k] || k).join(' · ');
 }
 async function rtmOpen(){
   if(rtmBusy) return;
   if(!savedUrl || status !== 'live'){ rtmSetMsg('err', '먼저 위의 ⚙️ 연결 설정에서 루틴 앱 드라이브에 연결해 주세요.'); return; }
   const r = rec(ui.sel);
-  if(!r.exists){ rtmSetMsg('err', '이 날은 기록이 없어 열 수 없어요.'); return; }
-  const ko = rtmKo(ui.sel);
+  const isToday = ui.sel === todayKey();
+  /* v1.1.0-r4 — 오늘은 아직 드라이브에 백업이 없어도(그날 기록을 못 읽어도) 열어 줄 수 있다. */
+  if(!r.exists && !isToday){ rtmSetMsg('err', '이 날은 기록이 없어 열 수 없어요.'); return; }
   const routines = rtmRoutinesFor(ui.sel);
+  if(!routines.length){ rtmSetMsg('err', '이 날은 열어 줄 루틴이 없어요.'); return; }
+  const ko = rtmKo(ui.sel);
+  const list = rtmListKo(routines);
+  const head = isToday ? `오늘(${ko}) ${list} 루틴을 루카에게 열어 줄까요?` : `${ko} ${list} 루틴을 루카에게 열어 줄까요?`;
+  const how = isToday
+    ? `루카가 [지금 도전하기]를 누르면 부모 비번 없이 ${list} 루틴이 한 화면에 열려요.`
+    : '루카가 [지금 도전하기]를 누르면 부모 비번 없이 바로 들어가요.';
   const prev = rtmSig ? `지금 ${rtmPendingLabel()} 타임머신이 대기 중이에요. 이 날짜로 바꿀까요?\n\n` : '';
-  const ok = window.confirm(`${prev}${ko} 루틴을 루카에게 열어 줄까요?\n\n태블릿 루틴 앱이 켜지면 “⏰ 엄마가 ${ko} 윤박사 타임머신을 열어 줬어요!” 안내가 뜨고,\n루카가 [지금 도전하기]를 누르면 부모 비번 없이 바로 들어가요.`);
+  const ok = window.confirm(`${prev}${head}\n\n태블릿 루틴 앱이 켜지면 “⏰ 엄마가 ${ko} 윤박사 타임머신을 열어 줬어요!” 안내가 뜨고,\n${how}`);
   if(!ok) return;
   rtmBusy = true; rtmSetMsg('', ''); renderTmBar();
   const payload = { targetDay: ui.sel, mode: r.mode, routines,
@@ -1562,7 +1577,7 @@ async function rtmOpen(){
   rtmBusy = false;
   const worked = !!(rtmSig && rtmSig.targetDay === payload.targetDay);
   renderTmBar();
-  if(worked) rtmSetMsg('ok', `✅ ${ko} 타임머신을 열어 뒀어요`);
+  if(worked) rtmSetMsg('ok', isToday ? `✅ 오늘 ${list} 루틴 타임머신을 열어 뒀어요` : `✅ ${ko} 타임머신을 열어 뒀어요`);
   else if(!sent) rtmSetMsg('err', '보내지 못했어요 — 드라이브 연결을 확인하고 다시 눌러 주세요.');
   else rtmSetMsg('err', '보냈는데 확인되지 않았어요 — 잠시 뒤 [🔄 새로고침]으로 확인해 주세요.');
 }
@@ -1583,7 +1598,9 @@ function renderTmBar(){
   const bar = $('tmBar'); if(!bar) return;
   const connected = !!savedUrl && status === 'live';
   const r = rec(ui.sel);
-  const canOpen = connected && r.exists;
+  const isToday = ui.sel === todayKey();
+  /* v1.1.0-r4 — 오늘은 백업이 아직 없어도 연결만 되어 있으면 열어 줄 수 있다. */
+  const canOpen = connected && (r.exists || isToday);
   const show = !!rtmSig || canOpen;
   bar.hidden = !show;
   if(!show) return;
@@ -1597,14 +1614,16 @@ function renderTmBar(){
     btn.disabled = rtmBusy;
   }else{
     bar.dataset.s = 'idle';
-    $('tmTitle').textContent = '윤박사 타임머신';
+    const list = rtmListKo(rtmRoutinesFor(ui.sel));
+    $('tmTitle').textContent = isToday ? '윤박사 타임머신 · 오늘' : '윤박사 타임머신';
     $('tmDesc').textContent = connected
-      ? `${rtmKo(ui.sel)} 루틴을 태블릿에서 다시 도전하게 열어 줘요`
+      ? (isToday ? `오늘 ${list} 루틴을 태블릿에서 한 화면에 열어 줘요`
+                 : `${rtmKo(ui.sel)} ${list} 루틴을 태블릿에서 다시 도전하게 열어 줘요`)
       : '연결하면 이 날 루틴을 태블릿에서 다시 도전하게 열어 줄 수 있어요';
     btn.textContent = rtmBusy ? '보내는 중…' : '이 날 열어주기';
     btn.className = 'btn open';
     btn.disabled = rtmBusy || !canOpen;
-    if(!r.exists) $('tmDesc').textContent = '이 날은 기록이 없어 열 수 없어요';
+    if(!canOpen && !r.exists) $('tmDesc').textContent = '이 날은 기록이 없어 열 수 없어요';
   }
 }
 $('tmBtn').addEventListener('click', () => { if(rtmSig) rtmCancel(); else rtmOpen(); });
