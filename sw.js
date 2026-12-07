@@ -2,7 +2,7 @@
    · 앱 껍데기(index.html·manifest·아이콘)만 캐시한다.
    · 구글 드라이브 백업(script.google.com JSONP)은 다른 출처라 건드리지 않는다 —
      늘 최신 기록을 읽어야 하므로 캐시하면 안 된다. */
-const CACHE = 'routine-check-v1.1.0-r4';
+const CACHE = 'routine-check-v1.1.0-r5';
 const ASSETS = [
   './',
   './index.html',

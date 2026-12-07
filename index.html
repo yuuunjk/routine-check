@@ -158,16 +158,37 @@ h1,h2,h3{margin:0;font-weight:700}
 .tmbar .btn.open:hover{background:#FAEFD3}
 .tmbar .btn.open:disabled{background:#FDF6E4;opacity:.45}
 .tmbar .btn.cancel{border-color:var(--sage-line);background:#fff;color:#2F5D45}
+/* v1.1.0-r5 — 열 루틴 고르기 (☀️ 아침 · 🎒 오후 · 🌙 잘 준비) */
+.tmbar .tmpick{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:none}
+.tmchip{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:11.5px;font-weight:700;letter-spacing:-.01em;line-height:1.35;
+  color:#7C6E55;background:#fff;border:1px solid #E4D9C0;border-radius:999px;
+  padding:4px 10px;white-space:nowrap;
+  transition:background .12s,border-color .12s,color .12s,box-shadow .12s;
+}
+.tmchip:hover{background:#FBF5E6;border-color:#DCCBA4}
+.tmchip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.tmchip.on:hover{background:#1B2E3D;border-color:#1B2E3D}
+.tmchip:focus-visible{outline:2px solid #A9BFAD;outline-offset:2px}
+.tmbar[data-s="pending"] .tmpick{display:none}
 .tmsg{flex:1 1 100%;font-size:11px;color:var(--muted);line-height:1.4}
 .tmsg:empty{display:none}
 .tmsg[data-k="ok"]{color:var(--sage)}
 .tmsg[data-k="err"]{color:var(--rose)}
+@media (max-width:900px){
+  .tmbar .tmt{flex:1 1 calc(100% - 26px)}
+  .tmbar .tmpick{order:3;flex:1 1 auto}
+  .tmbar .tmb{order:4;margin-left:auto}
+}
 @media (max-width:560px){
   .tmbar{padding:7px 10px;gap:6px}
-  .tmbar .tmt{flex:1 1 100%;gap:2px}
+  .tmbar .tmt{flex:1 1 0;min-width:0;gap:1px;flex-direction:column;align-items:flex-start}
   .tmbar .tmt b{white-space:normal}
-  .tmbar .tmb{width:100%;margin-left:0}
+  .tmbar .tmpick{order:3;flex:1 1 100%;gap:5px}
+  .tmbar .tmb{order:4;width:100%;margin-left:0}
   .tmbar .tmb .btn{flex:1}
+  .tmchip{padding:5px 9px}
 }
 
 /* week strip */
@@ -517,6 +538,7 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
     <div class="tmbar" id="tmBar" data-s="idle" hidden>
       <span class="tmi" aria-hidden="true">⏳</span>
       <span class="tmt"><b id="tmTitle">윤박사 타임머신</b><span id="tmDesc">이 날 루틴을 태블릿에서 다시 도전하게 열어 줘요</span></span>
+      <span class="tmpick" id="tmPick" role="group" aria-label="열 루틴 고르기" hidden></span>
       <span class="tmb"><button class="btn open" type="button" id="tmBtn">이 날 열어주기</button></span>
       <span class="tmsg" id="tmMsg" role="status" aria-live="polite"></span>
     </div>
@@ -672,7 +694,9 @@ const defaultModeFor = k => MODE_BY_WEEKDAY[parseYmd(k).getDay()] || 'school';
 const ui = {
   sel: todayKey(),
   open: { morning:true, after:true, night:true },
-  cal: { y: 0, m: 0, open:false }
+  cal: { y: 0, m: 0, open:false },
+  /* v1.1.0-r5 — 타임머신에서 열 루틴 고르기 (날짜가 바뀌면 그 날짜 기본값으로 다시 채운다) */
+  tm: { day:'', sig:'', on:{ morning:false, after:false, night:false } }
 };
 let savedUrl = '';
 let savedKey = '';
@@ -1486,6 +1510,8 @@ function renderAll(){
    · 신호는 백업과 같은 통로를 쓴다 — GET backupGet&day=2099-12-31 (JSONP),
      POST backupSave&day=2099-12-31 (text/plain · no-cors 라 응답은 안 읽고, 잠시 뒤 GET 으로 확인).
    · 스크립트·저장소에는 비밀키가 들어가지 않는다(이 기기 localStorage 의 연결 정보만).
+   · v1.1.0-r5 — 열 루틴을 직접 고른다: ☀️ 아침 · 🎒 오후 · 🌙 잘 준비 칩(그 날 모드에 있는 것만).
+     한 번에 다 열리지 않게 오늘은 지금 시간대 루틴 하나를 기본으로 켜 두고, 날짜를 바꾸면 그 날짜 기본값으로 다시 채운다.
    ===================================================================== */
 const RTM_DAY = '2099-12-31';        // 신호 전용 예약 날짜 (백업 목록에서는 숨긴다)
 let rtmSig = null;                   // { targetDay, mode, routines, requestedAt, at }
@@ -1498,17 +1524,21 @@ function rtmKo(day){
   return `${d.getMonth()+1}월 ${d.getDate()}일`;
 }
 function rtmPost(state, cb){
-  if(!baseEndpoint()){ if(cb) cb(false); return; }
-  const body = JSON.stringify({ app:'luka-remote-tm', version:1, savedAt:new Date().toISOString(), state });
-  let done = false;
-  const fin = ok => { if(done) return; done = true; if(cb) cb(ok); };
-  try{
-    const url = endpoint({ action:'backupSave', day:RTM_DAY, _:Date.now() });
-    const r = fetch(url, { method:'POST', mode:'no-cors', cache:'no-store', keepalive:true,
-                           headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body });
-    if(r && typeof r.then === 'function') r.then(() => fin(true)).catch(() => fin(false));
-    else fin(true);
-  }catch(e){ fin(false); }
+  /* v1.1.0-r5 — 보냈는지(sent)를 돌려주도록 Promise 로 감싼다.
+     (r4 까지는 돌려주는 값이 없어서 실제로 보낸 뒤에도 ‘보내지 못했어요’로 보일 수 있었다.) */
+  return new Promise(resolve => {
+    if(!baseEndpoint()){ if(cb) cb(false); resolve(false); return; }
+    const body = JSON.stringify({ app:'luka-remote-tm', version:1, savedAt:new Date().toISOString(), state });
+    let done = false;
+    const fin = ok => { if(done) return; done = true; if(cb) cb(ok); resolve(ok); };
+    try{
+      const url = endpoint({ action:'backupSave', day:RTM_DAY, _:Date.now() });
+      const r = fetch(url, { method:'POST', mode:'no-cors', cache:'no-store', keepalive:true,
+                             headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body });
+      if(r && typeof r.then === 'function') r.then(() => fin(true)).catch(() => fin(false));
+      else fin(true);
+    }catch(e){ fin(false); }
+  });
 }
 async function rtmLoad(){
   rtmSig = null;
@@ -1535,21 +1565,82 @@ function rtmSetMsg(kind, text){
 }
 function rtmPendingLabel(){
   const d = parseYmd(rtmSig.targetDay);
-  return `${d.getMonth()+1}월 ${d.getDate()}일`;
+  const ko = `${d.getMonth()+1}월 ${d.getDate()}일`;
+  const list = (rtmSig.routines && rtmSig.routines.length) ? rtmListKo(rtmSig.routines) : '';
+  return list ? `${ko} · ${list}` : ko;
 }
-const RTM_KN = { morning:'아침', after:'오후', night:'밤' };
-function rtmRoutinesFor(day){
+const RTM_KN = { morning:'아침', after:'오후', night:'잘 준비' };
+const RTM_EMOJI = { morning:'☀️', after:'🎒', night:'🌙' };
+const RTM_ORDER = ['morning', 'after', 'night'];
+/* 이 날 모드에 실제로 있는 루틴만 (공휴일 모드에는 🎒 오후 루틴이 없다) */
+function rtmAvail(day){
   const r = rec(day);
-  const all = ['morning','after','night'].filter(k => r[k] && r[k].total > 0);
-  /* v1.1.0-r4 — 오늘은 남은 것만 고르지 않고 아침·오후·밤을 한꺼번에 연다
-     (그날 아직 백업이 없어도 오늘 요일 기본 모드의 루틴을 그대로 연다). */
-  if(day === todayKey()) return all;
-  const left = all.filter(k => r[k].done < r[k].total);
+  return RTM_ORDER.filter(k => r[k] && r[k].total > 0);
+}
+function rtmLeftFor(day){
+  const r = rec(day);
+  return rtmAvail(day).filter(k => r[k].done < r[k].total);
+}
+/* 남은 루틴(다 끝났으면 전체) — 지난 날짜의 기본 선택값 */
+function rtmRoutinesFor(day){
+  const all = rtmAvail(day);
+  const left = rtmLeftFor(day);
   return left.length ? left : all;
 }
 function rtmListKo(routines){
   return routines.map(k => RTM_KN[k] || k).join(' · ');
 }
+/* v1.1.0-r5 — 기본 선택값
+   · 오늘: 지금 시간대 루틴 하나만 켜 둔다(아침 11시 전 · 오후 19시 전 · 잘 준비).
+     그 루틴을 이미 다 했으면 남은 것 중 첫 번째를 켜 둔다 — 한 번에 다 열리지 않게. */
+function rtmBandKey(){
+  const h = new Date().getHours();
+  return h < 11 ? 'morning' : (h < 19 ? 'after' : 'night');
+}
+function rtmPickDefaults(day){
+  const avail = rtmAvail(day);
+  if(!avail.length) return [];
+  if(day !== todayKey()) return rtmRoutinesFor(day);
+  const left = rtmLeftFor(day);
+  const band = rtmBandKey();
+  if(left.indexOf(band) >= 0) return [band];
+  if(left.length) return [left[0]];
+  return [avail.indexOf(band) >= 0 ? band : avail[0]];
+}
+function rtmPickReset(day){
+  const key = day || ui.sel;
+  const d = rtmPickDefaults(key);
+  ui.tm.day = key;
+  ui.tm.sig = rtmAvail(key).join(',');
+  ui.tm.on = { morning:false, after:false, night:false };
+  d.forEach(k => { ui.tm.on[k] = true; });
+}
+function rtmEnsurePick(){
+  const sig = rtmAvail(ui.sel).join(',');
+  if(ui.tm.day !== ui.sel || ui.tm.sig !== sig || !ui.tm.on) rtmPickReset(ui.sel);
+}
+function rtmPicked(){
+  rtmEnsurePick();
+  return rtmAvail(ui.sel).filter(k => ui.tm.on[k]);
+}
+function rtmRenderPick(){
+  const box = $('tmPick'); if(!box) return;
+  const avail = rtmAvail(ui.sel);
+  box.hidden = !avail.length;
+  if(!avail.length){ box.innerHTML = ''; return; }
+  box.innerHTML = avail.map(k =>
+    `<button type="button" class="tmchip${ui.tm.on[k] ? ' on' : ''}" data-k="${k}"`
+    + ` aria-pressed="${ui.tm.on[k] ? 'true' : 'false'}">${RTM_EMOJI[k] || ''} ${RTM_KN[k]}</button>`
+  ).join('');
+}
+$('tmPick').addEventListener('click', e => {
+  const b = e.target.closest ? e.target.closest('.tmchip[data-k]') : null;
+  if(!b || rtmBusy || rtmSig) return;
+  const k = b.dataset.k;
+  ui.tm.on[k] = !ui.tm.on[k];
+  rtmSetMsg('', '');
+  renderTmBar();
+});
 async function rtmOpen(){
   if(rtmBusy) return;
   if(!savedUrl || status !== 'live'){ rtmSetMsg('err', '먼저 위의 ⚙️ 연결 설정에서 루틴 앱 드라이브에 연결해 주세요.'); return; }
@@ -1557,13 +1648,13 @@ async function rtmOpen(){
   const isToday = ui.sel === todayKey();
   /* v1.1.0-r4 — 오늘은 아직 드라이브에 백업이 없어도(그날 기록을 못 읽어도) 열어 줄 수 있다. */
   if(!r.exists && !isToday){ rtmSetMsg('err', '이 날은 기록이 없어 열 수 없어요.'); return; }
-  const routines = rtmRoutinesFor(ui.sel);
-  if(!routines.length){ rtmSetMsg('err', '이 날은 열어 줄 루틴이 없어요.'); return; }
+  const routines = rtmPicked();
+  if(!routines.length){ rtmSetMsg('err', '열 루틴을 하나 이상 골라 주세요.'); return; }
   const ko = rtmKo(ui.sel);
   const list = rtmListKo(routines);
   const head = isToday ? `오늘(${ko}) ${list} 루틴을 루카에게 열어 줄까요?` : `${ko} ${list} 루틴을 루카에게 열어 줄까요?`;
   const how = isToday
-    ? `루카가 [지금 도전하기]를 누르면 부모 비번 없이 ${list} 루틴이 한 화면에 열려요.`
+    ? `루카가 [지금 도전하기]를 누르면 부모 비번 없이 ${list} 루틴이 열려요.`
     : '루카가 [지금 도전하기]를 누르면 부모 비번 없이 바로 들어가요.';
   const prev = rtmSig ? `지금 ${rtmPendingLabel()} 타임머신이 대기 중이에요. 이 날짜로 바꿀까요?\n\n` : '';
   const ok = window.confirm(`${prev}${head}\n\n태블릿 루틴 앱이 켜지면 “⏰ 엄마가 ${ko} 윤박사 타임머신을 열어 줬어요!” 안내가 뜨고,\n${how}`);
@@ -1603,7 +1694,9 @@ function renderTmBar(){
   const canOpen = connected && (r.exists || isToday);
   const show = !!rtmSig || canOpen;
   bar.hidden = !show;
-  if(!show) return;
+  if(!show){ const p = $('tmPick'); if(p) p.hidden = true; return; }
+  rtmEnsurePick();
+  const picked = rtmPicked();
   const btn = $('tmBtn');
   if(rtmSig){
     bar.dataset.s = 'pending';
@@ -1614,15 +1707,17 @@ function renderTmBar(){
     btn.disabled = rtmBusy;
   }else{
     bar.dataset.s = 'idle';
-    const list = rtmListKo(rtmRoutinesFor(ui.sel));
+    rtmRenderPick();
+    const list = rtmListKo(picked);
     $('tmTitle').textContent = isToday ? '윤박사 타임머신 · 오늘' : '윤박사 타임머신';
-    $('tmDesc').textContent = connected
-      ? (isToday ? `오늘 ${list} 루틴을 태블릿에서 한 화면에 열어 줘요`
-                 : `${rtmKo(ui.sel)} ${list} 루틴을 태블릿에서 다시 도전하게 열어 줘요`)
-      : '연결하면 이 날 루틴을 태블릿에서 다시 도전하게 열어 줄 수 있어요';
+    $('tmDesc').textContent = !connected
+      ? '연결하면 이 날 루틴을 태블릿에서 다시 도전하게 열어 줄 수 있어요'
+      : (!picked.length ? '열 루틴을 하나 이상 골라 주세요'
+         : isToday ? `오늘 ${list} 루틴을 태블릿에서 열어 줘요`
+                   : `${rtmKo(ui.sel)} ${list} 루틴을 태블릿에서 다시 도전하게 열어 줘요`);
     btn.textContent = rtmBusy ? '보내는 중…' : '이 날 열어주기';
     btn.className = 'btn open';
-    btn.disabled = rtmBusy || !canOpen;
+    btn.disabled = rtmBusy || !canOpen || !picked.length;
     if(!canOpen && !r.exists) $('tmDesc').textContent = '이 날은 기록이 없어 열 수 없어요';
   }
 }
