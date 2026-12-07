@@ -879,20 +879,59 @@ function hasRec(st, day){
 function snapKeysDesc(){
   return Object.keys(snaps).sort().reverse();
 }
+/* 그날 화면이 어떤 모드(등교·방과후·공휴일·방학)인지 고른다.
+   v1.1.0-r3 — 예전에는 `slots` 키 개수만 세어서, 자정 무렵 남은 `holiday:morning`
+   빈 칸 하나 때문에 평일(월~금)이 🗓️ 공휴일로 잡히고 하교 루틴이 통째로 사라졌다.
+   이제는 (1) 그날 부모가 직접 고른 모드 → (2) 실제로 체크·클릭한 항목 수가 많은 모드 →
+   (3) 그래도 애매하면 그 요일 기본 모드 순으로 고른다. 빈 칸은 세지 않는다. */
 function modeFor(day, st){
+  /* ① 그날 직접 고른 모드가 남아 있으면 그것 */
   if(st && st.modeDay && sameDay(st.modeDay, day) && MODES[st.mode]) return st.mode;
+
   const dd = getKeyed(st && st.days, day);
+  const dm = defaultModeFor(day);
+  const score = {};                 // 모드별 실제 완료 항목 수 + 클릭 시각 기록 수
+  const seen = {};                  // 그날 슬롯이 만들어져 있기만 한 모드(전부 빈 칸일 수 있음)
+  const add = (p, n) => {
+    if(!MODES[p]) return;
+    seen[p] = true;
+    if(n > 0) score[p] = (score[p] || 0) + n;
+  };
+  /* ② 완료 기록만 센다 — 키가 있다는 것만으로는 세지 않는다 */
   if(dd && dd.slots && typeof dd.slots === 'object'){
-    const tally = {};
     Object.keys(dd.slots).forEach(k => {
-      const p = String(k).split(':')[0];
-      if(MODES[p]) tally[p] = (tally[p] || 0) + 1;
+      const slot = dd.slots[k];
+      const done = (slot && Array.isArray(slot.tasks)) ? slot.tasks.filter(Boolean).length : 0;
+      add(String(k).split(':')[0], done);
     });
-    const best = Object.keys(tally).sort((a,b) => tally[b] - tally[a])[0];
-    if(best) return best;
   }
-  if(st && MODES[st.mode] && !st.modeDay) { /* 오래된 저장 — mode 만 있는 경우 */ }
-  return defaultModeFor(day);
+  if(dd && dd.slotTimes && typeof dd.slotTimes === 'object'){
+    Object.keys(dd.slotTimes).forEach(k => {
+      const arr = dd.slotTimes[k];
+      const clicks = Array.isArray(arr) ? arr.filter(Boolean).length : 0;
+      add(String(k).split(':')[0], clicks);
+    });
+  }
+
+  /* ③ 완료 기록이 있는 모드 중 최고 점수 · 동점이면 그 요일 기본 모드 */
+  const cands = Object.keys(score);
+  if(cands.length){
+    let best = cands[0];
+    cands.forEach(p => { if(score[p] > score[best]) best = p; });
+    const tied = cands.filter(p => score[p] === score[best]);
+    if(tied.length > 1) return tied.indexOf(dm) >= 0 ? dm : best;
+    return best;
+  }
+
+  /* ④ 완료 기록이 하나도 없다 — 빈 칸만 보고 모드를 정하지 않는다.
+     그날 저장분(savedAt)에 직접 고른 모드가 남아 있을 때만 그것을 따르고(방학 등),
+     공휴일 빈 칸만 있는 평일은 요일 기본 모드(월~금=등교)로 둔다. */
+  if(st && MODES[st.mode] && st.mode !== dm && st.mode !== 'holiday' && seen[st.mode]){
+    const sn = snaps[day];
+    const saved = sn && sn.savedAt ? new Date(sn.savedAt) : null;
+    if(saved && !isNaN(saved.getTime()) && sameDay(ymd(saved), day)) return st.mode;
+  }
+  return dm;
 }
 function hhmm(d){
   d = d instanceof Date ? d : new Date(d);

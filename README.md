@@ -62,5 +62,5 @@ state.study.mealDates · selfDates · state.mind
 ## 파일
 
 - `index.html` — 앱 본체(단일 HTML, Pretendard CDN만 사용)
-- `manifest.webmanifest` · `sw.js` (`routine-check-v1.1.0-r2`) · `icon-192.png` · `icon-512.png` · `apple-touch-icon.png` (아이콘 A안 · 딥 네이비 체크 카드, 경로에 `?v=2`)
+- `manifest.webmanifest` · `sw.js` (`routine-check-v1.1.0-r3`) · `icon-192.png` · `icon-512.png` · `apple-touch-icon.png` (아이콘 A안 · 딥 네이비 체크 카드, 경로에 `?v=2`)
 - `.nojekyll` — GitHub Pages 그대로 서빙
