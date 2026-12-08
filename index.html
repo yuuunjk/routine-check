@@ -629,6 +629,8 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
      최근 백업 어디에도 나오지 않습니다.
    · 보내는 내용: { targetDay:'2026-12-04', mode:'school', routines:['morning','night'], requestedAt }
    · [취소] 는 같은 자리에 '지워짐' 신호를 덮어써서 태블릿이 열지 않게 합니다.
+   · 2026-12-08 — 🔄 아래로 당겨 새로고침해도 보던 날짜·달력 그대로
+     (localStorage 'luka.routinecheck.page.v1' · 같은 날 안에서만 되돌리고 날이 바뀌면 오늘로)
    · 기록(루틴·공부·보너스)은 지금처럼 읽기만 합니다.
    ===================================================================== */
 'use strict';
@@ -709,6 +711,42 @@ let listFiles = [];           // [{ day, name, size, modified, at }]
 let snaps = {};               // day(YYYY-MM-DD) → payload { app, version, savedAt, state }
 let syncAt = '';              // 마지막으로 불러온 시각 HH:MM
 let sample = false;
+
+/* ---------- 🔄 새로고침해도 보던 날짜·달력 그대로 (2026-12-08) ----------
+   폰에서 아래로 당겨 새로고침하면 화면이 다시 열려 늘 오늘로 돌아간다.
+   보던 날짜(ui.sel)와 달력 펼침·보던 달을 localStorage 'luka.routinecheck.page.v1' 에 적어 둔다.
+     · 같은 날 안에서만 되통린다 — 날이 바뀌었거나 앞선 미래 날짜면 오늘로 돌아간다(지난 날에 갇히지 않게).
+     · 날짜 하나에 묶여 있어 기록 수는 상관없다 — 되통린 날 기록이 없으면 앱이 원래 하던 대로 '기록이 없어요' 화면을 띄운다. */
+const PAGE_KEY = 'luka.routinecheck.page.v1';
+function dayKeyOfStamp(t){
+  const d = new Date(t);
+  if(isNaN(d.getTime())) return '';
+  return ymd(d);
+}
+function savePageState(){
+  try{
+    localStorage.setItem(PAGE_KEY, JSON.stringify({
+      sel: ui.sel, cal: !!ui.cal.open, y: ui.cal.y || 0, m: ui.cal.m || 0, at: Date.now()
+    }));
+  }catch(e){}
+}
+function restorePageState(){
+  let s = null;
+  try{ s = JSON.parse(localStorage.getItem(PAGE_KEY) || 'null'); }catch(e){ s = null; }
+  if(!s || typeof s !== 'object') return;
+  const today = todayKey();
+  const ok = typeof s.sel === 'string' && s.sel <= today && dayKeyOfStamp(s.at) === today;
+  if(ok) ui.sel = s.sel;                       /* 같은 날 보던 날짜만 되통린다 */
+  if(ok && s.cal){
+    ui.cal.open = true;
+    const y = Number(s.y), m = Number(s.m);
+    const d = parseYmd(ui.sel);
+    const valid = y >= 2000 && y <= 2100 && m >= 0 && m <= 11;
+    ui.cal.y = valid ? y : d.getFullYear();
+    ui.cal.m = valid ? m : d.getMonth();
+    $('calBtn').setAttribute('aria-expanded', 'true');
+  }
+}
 
 /* =====================================================================
    저장 · 연결
@@ -1733,6 +1771,7 @@ function selectDay(day, lazy){
   ui.open = { morning:true, after:true, night:true };
   closeCal();
   renderAll();
+  savePageState();          /* 🔄 새로고침해도 이 날짜 그대로 */
   if(lazy !== false) ensureDay(day);
 }
 function shiftDay(n){
@@ -1745,6 +1784,7 @@ function closeCal(){
   ui.cal.open = false;
   $('calBtn').setAttribute('aria-expanded', 'false');
   renderCalendar();
+  savePageState();
 }
 $('prevBtn').addEventListener('click', () => shiftDay(-1));
 $('nextBtn').addEventListener('click', () => shiftDay(1));
@@ -1760,6 +1800,7 @@ $('calBtn').addEventListener('click', e => {
   ui.cal.y = d.getFullYear(); ui.cal.m = d.getMonth();
   $('calBtn').setAttribute('aria-expanded', String(ui.cal.open));
   renderCalendar();
+  savePageState();
 });
 $('cal').addEventListener('click', e => {
   e.stopPropagation();
@@ -1771,12 +1812,14 @@ $('calPrev').addEventListener('click', e => {
   if($('calPrev').disabled) return;
   ui.cal.m--; if(ui.cal.m < 0){ ui.cal.m = 11; ui.cal.y--; }
   renderCalendar();
+  savePageState();
 });
 $('calNext').addEventListener('click', e => {
   e.stopPropagation();
   if($('calNext').disabled) return;
   ui.cal.m++; if(ui.cal.m > 11){ ui.cal.m = 0; ui.cal.y++; }
   renderCalendar();
+  savePageState();
 });
 document.addEventListener('click', e => {
   if(!ui.cal.open) return;
@@ -1890,8 +1933,8 @@ if('serviceWorker' in navigator && location.protocol === 'https:'){
 
 /* 시작 */
 loadConn();
+restorePageState();      /* 🔄 새로고침 전에 보던 날짜·달력을 되돌린다 (낯설거나 지난 값이면 오늘) */
 if(savedUrl){
-  ui.sel = todayKey();
   loadData(false);
 }else{
   useSample();

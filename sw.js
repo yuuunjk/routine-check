@@ -1,8 +1,9 @@
 /* routine-check v1.1.0 — 부모용 확인 앱 서비스 워커
    · 앱 껍데기(index.html·manifest·아이콘)만 캐시한다.
    · 구글 드라이브 백업(script.google.com JSONP)은 다른 출처라 건드리지 않는다 —
-     늘 최신 기록을 읽어야 하므로 캐시하면 안 된다. */
-const CACHE = 'routine-check-v1.1.0-r5';
+     늘 최신 기록을 읽어야 하므로 캐시하면 안 된다.
+   r6 — 🔄 아래로 당겨 새로고침해도 보던 날짜·달력 그대로 (index.html 캐시 갱신) */
+const CACHE = 'routine-check-v1.1.0-r6';
 const ASSETS = [
   './',
   './index.html',
