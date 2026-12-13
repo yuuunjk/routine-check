@@ -1966,7 +1966,8 @@ function rwMsgSet(k, text, ms){
 function rwRender(){
   const bar = $('rwBar'); if(!bar) return;
   const connected = !!savedUrl && status === 'live';
-  const base = rwBase();
+  /* 연결 전(예시 기록)에는 수를 보여 주지 않는다 — 0으로 보이면 루카가 0개인 줄 알 수 있다 */
+  const base = connected ? rwBase() : null;
   const pend = rwPending();
   const dl = rwDeltas();
   const b = base || { f:0, s:0, x:0, t:0 };
