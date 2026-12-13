@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="루틴 확인">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="description" content="LUKA의 루틴·공부를 부모가 한눈에 확인하는 앱 (루틴 앱 구글 드라이브 백업 읽기 전용)">
+<meta name="description" content="LUKA의 루틴·공부를 부모가 한눈에 확인하고, 타임머신·보상(과일·스페셜 과일·강화 XP) 신호를 보내는 앱 (루틴 앱 구글 드라이브 백업 기반)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
@@ -190,6 +190,70 @@ h1,h2,h3{margin:0;font-weight:700}
   .tmbar .tmb .btn{flex:1}
   .tmchip{padding:5px 9px}
 }
+
+/* ---------- 🎁 루카 보상 — 과일 · 스페셜 과일 · 강화 XP (v1.1.0-r7) ---------- */
+.rwbar{
+  display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+  margin-top:10px;padding:8px 11px;border-radius:12px;
+  background:#fff;border:1px solid var(--line);
+}
+.rwbar[data-s="pend"]{background:var(--sage-bg);border-color:var(--sage-line)}
+.rwbar[data-s="draft"]{background:#FDF8EC;border-color:#E9DFC9}
+.rwbar .rwi{font-size:15px;line-height:1;flex:none}
+.rwbar .rwt{min-width:0;flex:1 1 190px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.rwbar .rwt b{font-size:12.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.rwbar .rwt span{font-size:11.5px;color:var(--muted);line-height:1.4}
+.rgrp{
+  display:inline-flex;align-items:center;gap:4px;flex:none;
+  background:var(--cream2);border:1px solid var(--line);border-radius:999px;
+  padding:2px 5px 2px 8px;
+}
+.rgrp .rgl{font-size:13px;line-height:1;flex:none}
+.rgn{
+  font-size:12.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;
+  min-width:2.5em;text-align:center;line-height:1.25;
+}
+.rgn[data-d="1"]{color:#A9700F}
+.rgn .dl{font-style:normal;font-size:10.5px;font-weight:700;margin-left:1px;letter-spacing:-.02em}
+.rgtk{font-style:normal;font-size:10.5px;font-weight:700;color:#7C5E1E;background:#FDF6E4;
+  border:1px solid #EADCC0;border-radius:999px;padding:1px 6px;margin-left:1px;white-space:nowrap}
+.rgtk[hidden]{display:none}
+.rstep{
+  width:24px;height:24px;flex:none;border-radius:50%;border:1px solid var(--line);background:#fff;
+  color:var(--ink2);font-size:13px;font-weight:700;line-height:1;padding:0;
+  display:grid;place-items:center;cursor:pointer;font-family:inherit;
+}
+.rstep:hover{background:#fff;border-color:#CBBFA6}
+.rstep:disabled{opacity:.34;cursor:default}
+.rstep:disabled:hover{background:#fff;border-color:var(--line)}
+.rstep:focus-visible{outline:2px solid var(--sage-line);outline-offset:1px}
+.rwa{flex:none;margin-left:auto;order:5;display:flex;align-items:center;gap:6px}
+.rwbar .btn.send{height:29px;font-size:12px;border-color:var(--navy);background:var(--navy);color:#fff}
+.rwbar .btn.send:hover{background:#1B2E3D;border-color:#1B2E3D}
+.rwbar .btn.send:disabled{background:#F1EEE6;border-color:var(--line);color:var(--faint)}
+.rwbar .btn.undo{height:29px;font-size:12px;background:#fff;color:var(--ink2)}
+.rwmsg{flex:1 1 100%;order:6;font-size:11px;color:var(--muted);line-height:1.4}
+.rwmsg:empty{display:none}
+.rwmsg[data-k="ok"]{color:var(--sage)}
+.rwmsg[data-k="err"]{color:var(--rose)}
+.rwmsg[data-k="pend"]{color:#8A6A2A}
+.rwmsg[data-k="draft"]{color:#8A6A2A}
+@media (max-width:900px){
+  .rwbar .rwt{flex:1 1 auto;min-width:0;gap:6px}
+  /* 좁으면 설명 글자를 접어 한 줄을 아낀다 — 상태는 아래 한 줄이 알려 준다 */
+  .rwbar .rwt span{display:none}
+  .rwbar .rwa{margin-left:auto;order:5}
+}
+@media (max-width:560px){
+  .rwbar{padding:7px 10px;gap:6px}
+  .rgrp{padding:2px 4px 2px 7px}
+  .rgrp .rgl{font-size:12px}
+  .rgn{min-width:2.2em;font-size:12px}
+  .rstep{width:23px;height:23px}
+  .rwbar .rwa{flex:0 0 auto;margin-left:auto;order:5}
+  .rwbar .rwa .btn{flex:0 0 auto;padding:0 13px}
+}
+
 
 /* week strip */
 .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:8px}
@@ -556,6 +620,36 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
     </div>
   </section>
 
+  <!-- v1.1.0-r7 — 🎁 루카 보상: 과일 · 스페셜 과일 · 강화 XP 를 주거나 뺏는다 -->
+  <section class="rwbar" id="rwBar" data-s="off" aria-label="루카 보상">
+    <span class="rwi" aria-hidden="true">🎁</span>
+    <span class="rwt"><b>루카 보상</b><span id="rwDesc">태블릿에서 바로 반영돼요</span></span>
+    <span class="rgrp" role="group" aria-label="과일">
+      <span class="rgl" aria-hidden="true">🍎</span>
+      <button class="rstep" type="button" data-k="f" data-d="-1" aria-label="과일 하나 뺏기" title="과일 하나 뺏기">−</button>
+      <b class="rgn" id="rwNf">—</b>
+      <button class="rstep" type="button" data-k="f" data-d="1" aria-label="과일 하나 주기" title="과일 하나 주기">＋</button>
+    </span>
+    <span class="rgrp" role="group" aria-label="스페셜 과일">
+      <span class="rgl" aria-hidden="true">🌟</span>
+      <button class="rstep" type="button" data-k="s" data-d="-1" aria-label="스페셜 과일 하나 뺏기" title="스페셜 과일 하나 뺏기">−</button>
+      <b class="rgn" id="rwNs">—</b>
+      <button class="rstep" type="button" data-k="s" data-d="1" aria-label="스페셜 과일 하나 주기" title="스페셜 과일 하나 주기">＋</button>
+    </span>
+    <span class="rgrp" role="group" aria-label="강화 XP">
+      <span class="rgl" aria-hidden="true">⚡</span>
+      <button class="rstep" type="button" data-k="x" data-d="-1" aria-label="강화 XP 한 칸 뺏기" title="강화 XP 한 칸 뺏기">−</button>
+      <b class="rgn" id="rwNx">—</b>
+      <button class="rstep" type="button" data-k="x" data-d="1" aria-label="강화 XP 한 칸 주기" title="강화 XP 한 칸 주기">＋</button>
+      <i class="rgtk" id="rwTk" hidden>🎟 0</i>
+    </span>
+    <span class="rwa">
+      <button class="btn undo" type="button" id="rwUndo" hidden>되돌리기</button>
+      <button class="btn send" type="button" id="rwSend" disabled>보내기</button>
+    </span>
+    <span class="rwmsg" id="rwMsg" role="status" aria-live="polite"></span>
+  </section>
+
   <div class="sumhead">
     <h2 id="sumTitle">오늘의 진행</h2>
     <span id="sumTotal">항목 <b>0</b> / 0 완료</span>
@@ -567,7 +661,7 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
   <div class="lower" id="lower"></div>
 
   <footer class="foot">
-    <span class="l"><i aria-hidden="true"></i>routine-check <b id="verFoot">v1.1.0</b> · 루틴 앱 드라이브 백업 · 기록은 읽기만 · 타임머신 열기 신호만 보내요</span>
+    <span class="l"><i aria-hidden="true"></i>routine-check <b id="verFoot">v1.1.0</b> · 루틴 앱 드라이브 백업 · 루틴·공부 기록은 읽기만 · 타임머신·보상 신호만 보내요</span>
     <span class="r" id="footRight"></span>
   </footer>
 
@@ -576,7 +670,7 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
 <dialog id="connDlg" aria-labelledby="dlgTitle">
   <div class="dlg" id="connForm">
     <h3 id="dlgTitle"><span aria-hidden="true">⚙️</span> 루틴 앱 백업 연결</h3>
-    <p class="sub">태블릿의 루틴 앱이 구글 드라이브(<b>LUKA_루틴_백업</b>)에 남기는 기록을 읽어 옵니다. 이 앱은 <b>확인 전용</b>이라 기록을 바꾸거나 지우지 않아요.</p>
+    <p class="sub">태블릿의 루틴 앱이 구글 드라이브(<b>LUKA_루틴_백업</b>)에 남기는 기록을 읽어 옵니다. 기록은 바꾸지 않고, <b>타임머신·보상 신호만</b> 보내요.</p>
 
     <label for="urlIn">Apps Script 웹앱 주소</label>
     <input id="urlIn" type="url" inputmode="url" autocomplete="off" spellcheck="false"
@@ -632,6 +726,13 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
    · 2026-12-08 — 🔄 아래로 당겨 새로고침해도 보던 날짜·달력 그대로
      (localStorage 'luka.routinecheck.page.v1' · 같은 날 안에서만 되돌리고 날이 바뀌면 오늘로)
    · 기록(루틴·공부·보너스)은 지금처럼 읽기만 합니다.
+
+   v1.1.0-r7 — 🎁 루카 보상 (과일 · 스페셜 과일 · 강화 XP)
+   · 보유 수는 가장 최근 백업의 state.fruits · specialFruits · state.study.selfCount · tickets 를 읽어 보여 줍니다.
+   · ＋로 주고 −로 뺏은 만큼을 [보내기]로 신호에 담아 보냅니다 — 신호 자리는 타임머신과 같은
+     예약 날짜 파일(2099-12-31)의 state.rw = { at, cmds:[{ id, at, f, s, x }] } 이고, tm 칸은 그대로 지킵니다.
+   · 태블릿 루틴 앱이 적용하면 ack 파일(2099-12-30)에 적용한 id 와 보유 수를 적습니다 —
+     그 id 를 보면 [반영됨] 으로 바꾸고, 보유 수도 그 값으로 맞춥니다(6초마다 조용히 확인 · 20분까지).
    ===================================================================== */
 'use strict';
 
@@ -698,7 +799,9 @@ const ui = {
   open: { morning:true, after:true, night:true },
   cal: { y: 0, m: 0, open:false },
   /* v1.1.0-r5 — 타임머신에서 열 루틴 고르기 (날짜가 바뀌면 그 날짜 기본값으로 다시 채운다) */
-  tm: { day:'', sig:'', on:{ morning:false, after:false, night:false } }
+  tm: { day:'', sig:'', on:{ morning:false, after:false, night:false } },
+  /* v1.1.0-r7 — 🎁 루카 보상: 보낼 양(초안). 보내기를 누르면 0으로 돌아간다 */
+  rw: { f:0, s:0, x:0 }
 };
 let savedUrl = '';
 let savedKey = '';
@@ -826,6 +929,7 @@ function normFile(f){
   if(!day){ const m = name.match(/(\d{4})-(\d{2})-(\d{2})/); if(m) day = `${m[1]}-${m[2]}-${m[3]}`; }
   if(!day) return null;
   if(day === RTM_DAY) return null;      /* v1.1.0 — 타임머신 신호 자리는 백업 목록에 내보이지 않는다 */
+  if(day === RW_ACK_DAY) return null;   /* v1.1.0-r7 — 보상 확인(ack) 자리도 마찬가지 */
   const at = f.modified ? Date.parse(f.modified) : (f.at != null ? Number(f.at) : 0);
   return { day, name: name || `luka-backup-${day}.json`, size: Number(f.size) || 0,
            modified: f.modified || '', at: isFinite(at) ? at : 0 };
@@ -1531,6 +1635,7 @@ function renderAll(){
   renderSync();
   renderDateBar();
   renderTmBar();
+  rwRender();
   renderWeek();
   renderSummary();
   renderRoutines();
@@ -1762,6 +1867,311 @@ function renderTmBar(){
 $('tmBtn').addEventListener('click', () => { if(rtmSig) rtmCancel(); else rtmOpen(); });
 
 /* =====================================================================
+   v1.1.0-r7 — 🎁 루카 보상 (과일 · 스페셜 과일 · 강화 XP)
+   ---------------------------------------------------------------------
+   · 지금 보유 수는 드라이브 백업(가장 최근 저장분)의 state.fruits · specialFruits ·
+     state.study.selfCount · tickets 를 읽어 보여 준다 — 이 앱은 기록을 고치지 않는다.
+   · 보내는 것은 '보상 조정 신호'뿐: 타임머신과 같은 예약 날짜 파일(2099-12-31)의
+       state.rw = { at, cmds:[{ id, at, f, s, x }] }
+     · tm(targetDay·mode·routines·requestedAt) 칸은 읽어서 그대로 함께 쓴다 — 지우지 않는다.
+   · 태블릿 루틴 앱이 명령을 한 번씩 적용하고 ack 파일(2099-12-30)에
+       { ack:[id…], at, totals:{ f, s, x, tickets } }
+     를 적는다 — 여기서 [반영됨] 으로 바뀌고 보유 수도 그 값으로 맞춘다.
+   · 과일·스페셜은 0~999, 강화 XP 는 8칸이 차면 강화권 1장(루틴 앱과 같은 규칙).
+   ===================================================================== */
+const RW_ACK_DAY = '2099-12-30';
+const RW_OUT_KEY = 'luka.routinecheck.rw.v1';
+const RW_FRUIT_MAX = 999;
+const RW_BOOST_MAX = 8;
+const RW_POLL_MS = 6000;
+const RW_POLL_FOR_MS = 20 * 60 * 1000;
+const RW_DRAFT_X_MAX = 24;             // 한 번에 보내는 강화 XP 칸 상한
+let rwBusy = false;
+let rwAck = { at:'', ids:[], totals:null };
+let rwFlash = null;                    // { k, text, until } — 잠깐 보여 줄 한 줄
+let rwTimer = null, rwTimerUntil = 0;
+
+const rwN = v => { const n = Math.floor(Number(v)); return (isFinite(n) && n > 0) ? n : 0; };
+const rwInt = v => { const n = Math.trunc(Number(v)); return isFinite(n) ? n : 0; };
+const rwHm = iso => { const t = Date.parse(iso || ''); return t ? hhmm(new Date(t)) : ''; };
+const rwSign = n => (n > 0 ? '＋' : '−') + Math.abs(n);
+
+/* 보낸 것 목록(이 기기) — 확인된 것은 하루 뒤에 스스로 지운다 */
+function rwOutLoad(){
+  let cmds = [];
+  try{
+    const o = JSON.parse(localStorage.getItem(RW_OUT_KEY) || 'null');
+    if(o && Array.isArray(o.cmds)) cmds = o.cmds.filter(c => c && typeof c.id === 'string');
+  }catch(e){ cmds = []; }
+  const cut = Date.now() - 24 * 60 * 60 * 1000;
+  return cmds.filter(c => !(c.ackedAt && Date.parse(c.ackedAt) < cut)).slice(-20);
+}
+function rwOutSave(cmds){
+  try{ localStorage.setItem(RW_OUT_KEY, JSON.stringify({ cmds: cmds.slice(-20) })); }catch(e){}
+}
+function rwPending(){ return rwOutLoad().filter(c => !c.ackedAt); }
+
+/* 가장 최근 백업의 보유 수 */
+function rwSnapTotals(){
+  let best = null;
+  snapKeysDesc().forEach(k => {
+    const sn = snaps[k];
+    if(!sn || !sn.state) return;
+    const at = Date.parse(sn.savedAt || '') || 0;
+    if(!best || at > best.at) best = { at, st: sn.state };
+  });
+  if(!best) return null;
+  const s = best.st.study || {};
+  return { f: rwN(best.st.fruits), s: rwN(best.st.specialFruits),
+           x: Math.min(RW_BOOST_MAX, rwN(s.selfCount)), t: rwN(s.tickets), at: best.at };
+}
+/* 보여 줄 기준 수 — 백업과 ack 중 더 최근 것 */
+function rwBase(){
+  const snap = rwSnapTotals();
+  if(rwAck.totals){
+    const aat = Date.parse(rwAck.at || '') || 0;
+    if(!snap || (aat && aat >= snap.at)){
+      const t = rwAck.totals;
+      return { f: rwN(t.f), s: rwN(t.s), x: Math.min(RW_BOOST_MAX, rwN(t.x)), t: rwN(t.tickets), at: aat, from:'ack' };
+    }
+  }
+  return snap ? Object.assign({ from:'snap' }, snap) : null;
+}
+/* 보낸 만큼 반영된 뒤의 수 — 강화 XP 는 8칸이 차면 강화권 1장(루틴 앱 incrementSelfProgress 와 같은 규칙) */
+function rwSim(base, d){
+  const out = { f: Math.max(0, Math.min(RW_FRUIT_MAX, base.f + (d.f || 0))),
+                s: Math.max(0, Math.min(RW_FRUIT_MAX, base.s + (d.s || 0))),
+                x: base.x, t: base.t };
+  let dx = d.x || 0;
+  while(dx > 0){ out.x += 1; if(out.x >= RW_BOOST_MAX){ out.x = 0; out.t += 1; } dx -= 1; }
+  while(dx < 0){ if(out.x <= 0) break; out.x -= 1; dx += 1; }
+  return out;
+}
+/* 아직 반영 안 된 것(보냄 대기) + 지금 고른 보낼 양 */
+function rwDeltas(){
+  const d = { f: ui.rw.f, s: ui.rw.s, x: ui.rw.x };
+  rwPending().forEach(c => { d.f += rwInt(c.f); d.s += rwInt(c.s); d.x += rwInt(c.x); });
+  return d;
+}
+function rwMsgSet(k, text, ms){
+  const life = ms || 8000;
+  rwFlash = text ? { k, text, until: Date.now() + life } : null;
+  /* 시간이 지나면 저절로 사라지면서 한 줄을 다시 계산한다 — 아래에 남은 글자가 굳어 있지 않게 */
+  if(rwFlash){
+    if(rwMsgSet._t) clearTimeout(rwMsgSet._t);
+    rwMsgSet._t = setTimeout(() => { rwFlash = null; try{ rwRender(); }catch(e){} }, life);
+  }
+  rwRender();
+}
+function rwRender(){
+  const bar = $('rwBar'); if(!bar) return;
+  const connected = !!savedUrl && status === 'live';
+  const base = rwBase();
+  const pend = rwPending();
+  const dl = rwDeltas();
+  const b = base || { f:0, s:0, x:0, t:0 };
+  const proj = rwSim(b, dl);
+  const draft = !!(ui.rw.f || ui.rw.s || ui.rw.x);
+  bar.dataset.s = !connected ? 'off' : (pend.length ? 'pend' : (draft ? 'draft' : 'on'));
+
+  const num = (id, text, d) => {
+    const el = $(id); if(!el) return;
+    el.textContent = base ? text : '—';
+    el.dataset.d = d ? '1' : '0';     /* 보낼 양이 있으면 숫자가 주황색 — 차이는 아래 한 줄이 알려 준다 */
+  };
+  num('rwNf', String(proj.f), dl.f);
+  num('rwNs', String(proj.s), dl.s);
+  num('rwNx', `${proj.x}/${RW_BOOST_MAX}`, dl.x);
+  const tk = $('rwTk');
+  if(tk){ tk.textContent = `🎟 ${proj.t}`; tk.hidden = proj.t <= 0; }
+
+  const can = connected && !!base && !rwBusy;
+  bar.querySelectorAll('.rstep').forEach(x => { x.disabled = !can; });
+  const send = $('rwSend');
+  if(send){ send.disabled = !can || !draft; send.textContent = rwBusy ? '보내는 중…' : '보내기'; }
+  const undo = $('rwUndo');
+  if(undo) undo.hidden = rwBusy || !draft;
+  const desc = $('rwDesc');
+  if(desc) desc.textContent = !connected ? '연결하면 태블릿에 바로 반영돼요'
+    : (pend.length ? '보냄 · 태블릿 확인 기다리는 중' : '태블릿에 바로 반영돼요');
+
+  let k = '', txt = '';
+  if(rwFlash && Date.now() < rwFlash.until){ k = rwFlash.k; txt = rwFlash.text; }
+  else if(draft){
+    const parts = [];
+    if(ui.rw.f) parts.push(`🍎 ${rwSign(ui.rw.f)}`);
+    if(ui.rw.s) parts.push(`🌟 ${rwSign(ui.rw.s)}`);
+    if(ui.rw.x) parts.push(`⚡ ${rwSign(ui.rw.x)}`);
+    k = 'draft';
+    txt = `보낼 내용 ${parts.join(' · ')} — [보내기]를 누르면 루카 태블릿에 닿아요`;
+  }else if(pend.length){
+    k = 'pend';
+    const sentAt = Date.parse(pend[0].at) || 0;
+    const mins = sentAt ? Math.round((Date.now() - sentAt) / 60000) : 0;
+    txt = mins >= 30
+      ? `⏳ 아직 반영 전이에요 (${rwHm(pend[0].at)} 보냄) — 태블릿에서 루틴 앱을 열어 주세요`
+      : `⏳ 보냈어요 · 태블릿 루틴 앱이 켜지면 반영돼요 (${rwHm(pend[0].at)})`;
+  }else{
+    const done = rwOutLoad().filter(c => c.ackedAt).slice(-1)[0];
+    const t = done ? Date.parse(done.ackedAt) : 0;
+    if(t && Date.now() - t < 10 * 60 * 1000){
+      k = 'ok'; txt = `✅ ${rwHm(done.ackedAt)} 반영했어요 · 태블릿 화면에도 바로 떠요`;
+    }else if(!connected){
+      txt = '연결하면 루카에게 과일·스페셜 과일·강화 XP 를 줄 수 있어요';
+    }else if(!base){
+      txt = '아직 루틴 앱 백업이 없어요 — 태블릿에서 항목을 한 번 누르면 보유 수가 보여요';
+    }else{
+      txt = '지금 루카가 가진 수예요 · ＋ 주기 / − 뺏기';
+    }
+  }
+  const msg = $('rwMsg');
+  if(msg){ msg.dataset.k = k; msg.textContent = txt; }
+}
+function rwStep(which, dir){
+  if(rwBusy || !dir) return false;
+  const base = rwBase();
+  if(!base) return false;
+  const dl = rwDeltas();
+  const cur = rwSim(base, dl);
+  if(which === 'f' || which === 's'){
+    const now = which === 'f' ? cur.f : cur.s;
+    if(dir > 0 && now >= RW_FRUIT_MAX) return false;
+    if(dir < 0 && now <= 0) return false;
+    ui.rw[which] += dir;
+    if(ui.rw[which] > 99) ui.rw[which] = 99;
+    if(ui.rw[which] < -99) ui.rw[which] = -99;
+    return true;
+  }
+  if(dir < 0 && cur.x <= 0) return false;
+  if(dir > 0 && dl.x >= RW_DRAFT_X_MAX) return false;
+  ui.rw.x += dir;
+  return true;
+}
+/* 신호 파일의 state (tm 칸을 지키기 위해 읽어서 다시 쓴다) */
+async function rwSignalState(){
+  if(!baseEndpoint()) return null;
+  const r = await api({ action:'backupGet', day:RTM_DAY });
+  if(!(r.ok && r.data && r.data.ok !== false)) return null;
+  const data = r.data.data || {};
+  const st = (data.state && typeof data.state === 'object') ? data.state : null;
+  if(!st || st.cleared) return null;
+  return st;
+}
+/* 태블릿이 남긴 적용 확인(ack) 읽기 — 반영된 명령은 outbox 에서 [확인됨] 으로 */
+async function rwLoadAck(){
+  if(!baseEndpoint()) return;
+  const r = await api({ action:'backupGet', day:RW_ACK_DAY });
+  if(!(r.ok && r.data && r.data.ok !== false)) return;
+  const data = r.data.data || {};
+  const st = (data.state && typeof data.state === 'object') ? data.state : null;
+  if(!st || !Array.isArray(st.ack)) return;
+  const ids = st.ack.map(String);
+  const at = String(st.at || data.savedAt || '');
+  const totals = (st.totals && typeof st.totals === 'object') ? st.totals : null;
+  const same = at === rwAck.at && ids.join('|') === rwAck.ids.join('|');
+  rwAck = { at, ids, totals };
+  let marked = false;
+  const out = rwOutLoad();
+  out.forEach(c => { if(!c.ackedAt && ids.indexOf(String(c.id)) >= 0){ c.ackedAt = at || new Date().toISOString(); marked = true; } });
+  if(marked){
+    rwOutSave(out);
+    if(!rwPending().length) rwTimerStop();
+    rwRefreshToday();
+  }
+  if(!same || marked) rwRender();
+}
+/* 반영된 뒤 오늘 백업을 한 번 다시 받아 진행률도 함께 맞춘다 */
+async function rwRefreshToday(){
+  const d = todayKey();
+  if(!savedUrl || !fileFor(d)) return;
+  recCache.delete(d);
+  await fetchDay(d);
+  renderAll();
+}
+function rwTimerStart(){
+  rwTimerUntil = Date.now() + RW_POLL_FOR_MS;
+  if(rwTimer) return;
+  rwTimer = setInterval(async () => {
+    if(!rwPending().length || Date.now() > rwTimerUntil){ rwTimerStop(); rwRender(); return; }
+    try{ await rwLoadAck(); }catch(e){}
+  }, RW_POLL_MS);
+}
+function rwTimerStop(){ if(rwTimer){ clearInterval(rwTimer); rwTimer = null; } }
+async function rwVerify(cmd){
+  await sleep(1800);
+  try{ await rwLoadAck(); }catch(e){}
+  if(rwAck.ids.indexOf(cmd.id) >= 0) return;
+  let st = null;
+  try{ st = await rwSignalState(); }catch(e){ st = null; }
+  if(!st) return;                                   // 확인하지 못했으면 그대로 기다린다
+  const cmds = (st.rw && Array.isArray(st.rw.cmds)) ? st.rw.cmds : [];
+  if(cmds.some(c => c && c.id === cmd.id)) return;   // 신호에 잘 들어갔다
+  rwOutSave(rwOutLoad().filter(c => c.id !== cmd.id));
+  rwMsgSet('err', '보내지 못한 것 같아요 — 잠시 뒤 다시 눌러 주세요.', 12000);
+}
+async function rwSend(){
+  if(rwBusy) return;
+  const d = { f: rwInt(ui.rw.f), s: rwInt(ui.rw.s), x: rwInt(ui.rw.x) };
+  if(!d.f && !d.s && !d.x) return;
+  if(!savedUrl || status !== 'live'){
+    rwMsgSet('err', '먼저 위의 ⚙️ 연결 설정에서 루틴 앱 드라이브에 연결해 주세요.', 12000); return;
+  }
+  const base = rwBase();
+  if(!base){ rwMsgSet('err', '아직 루틴 앱 백업이 없어 보낼 수 없어요 — 태블릿에서 항목을 한 번 눌러 주세요.', 12000); return; }
+  const after = rwSim(base, rwDeltas());
+  if(d.f < 0 || d.s < 0 || d.x < 0){
+    const take = [];
+    if(d.f < 0) take.push(`🍎 과일 ${-d.f}개`);
+    if(d.s < 0) take.push(`🌟 스페셜 과일 ${-d.s}개`);
+    if(d.x < 0) take.push(`⚡ 강화 XP ${-d.x}칸`);
+    const ok = window.confirm(`루카에게서 ${take.join(' · ')}를 뺏을까요?\n\n`
+      + `지금 🍎 ${base.f} · 🌟 ${base.s} · ⚡ ${base.x}/${RW_BOOST_MAX}\n`
+      + `보낸 뒤 🍎 ${after.f} · 🌟 ${after.s} · ⚡ ${after.x}/${RW_BOOST_MAX}\n\n`
+      + '태블릿 루틴 앱이 켜지면 바로 반영돼요.');
+    if(!ok) return;
+  }
+  rwBusy = true;
+  rwRender();
+  const cmd = { id:'rw' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+                at:new Date().toISOString(), f:d.f, s:d.s, x:d.x };
+  let sent = false;
+  try{
+    const cmds = rwPending().map(c => ({ id:c.id, at:c.at, f:rwInt(c.f), s:rwInt(c.s), x:rwInt(c.x) }));
+    cmds.push({ id:cmd.id, at:cmd.at, f:cmd.f, s:cmd.s, x:cmd.x });
+    const cur = await rwSignalState();
+    const st = {};
+    if(cur) ['targetDay','mode','routines','requestedAt','by'].forEach(k => { if(cur[k] != null) st[k] = cur[k]; });
+    st.rw = { at: cmd.at, cmds };
+    sent = await rtmPost(st);
+  }catch(e){ sent = false; }
+  rwBusy = false;
+  if(!sent){
+    rwMsgSet('err', '보내지 못했어요 — 드라이브 연결을 확인하고 다시 눌러 주세요.', 12000);
+    return;
+  }
+  const out = rwOutLoad(); out.push(cmd); rwOutSave(out);
+  ui.rw = { f:0, s:0, x:0 };
+  rwFlash = null;
+  rwTimerStart();
+  rwMsgSet('pend', `⏳ 보냈어요 · 태블릿 루틴 앱이 켜지면 반영돼요 (${rwHm(cmd.at)})`, RW_POLL_MS * 2);
+  rwVerify(cmd);
+}
+$('rwBar').addEventListener('click', e => {
+  const el = e.target;
+  if(!el || !el.closest) return;
+  const step = el.closest('.rstep[data-k]');
+  if(step){
+    if(rwStep(step.dataset.k, Number(step.dataset.d) || 0)){ rwFlash = null; rwRender(); }
+    return;
+  }
+  if(el.closest('#rwSend')){ rwSend(); return; }
+  if(el.closest('#rwUndo')){ ui.rw = { f:0, s:0, x:0 }; rwFlash = null; rwRender(); }
+});
+document.addEventListener('visibilitychange', () => {
+  if(!document.hidden && rwPending().length){ try{ rwLoadAck(); }catch(e){} }
+});
+
+/* =====================================================================
    이벤트
    ===================================================================== */
 function selectDay(day, lazy){
@@ -1940,6 +2350,9 @@ if(savedUrl){
   useSample();
 }
 renderAll();
+/* 🎁 보상 — 지난번에 보낸 것중 확인 못 한 것이 남아 있으면 이어서 본다 (20분까지 조용히) */
+rwLoadAck();
+if(rwPending().length) rwTimerStart();
 </script>
 </body>
 </html>

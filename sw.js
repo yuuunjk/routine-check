@@ -3,8 +3,9 @@
    · 구글 드라이브 백업(script.google.com JSONP)은 다른 출처라 건드리지 않는다 —
      늘 최신 기록을 읽어야 하므로 캐시하면 안 된다.
    r6 — 🔄 아래로 당겨 새로고침해도 보던 날짜·달력 그대로 (index.html 캐시 갱신)
-   r7 — 📱 매니페스트 orientation 제거: 기기의 회전 잠금(세로 고정/자동 회전) 설정을 따름 */
-const CACHE = 'routine-check-v1.1.0-r7';
+   r7 — 📱 매니페스트 orientation 제거: 기기의 회전 잠금(세로 고정/자동 회전) 설정을 따름
+   r8 — 🎁 루카 보상(과일·스페셜 과일·강화 XP 주기/뺏기) + 원격 보상 신호·적용 확인 (index.html 캐시 갱신) */
+const CACHE = 'routine-check-v1.1.0-r8';
 const ASSETS = [
   './',
   './index.html',
