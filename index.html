@@ -191,67 +191,123 @@ h1,h2,h3{margin:0;font-weight:700}
   .tmchip{padding:5px 9px}
 }
 
-/* ---------- 🎁 루카 보상 — 과일 · 스페셜 과일 · 강화 XP (v1.1.0-r7) ---------- */
+/* ---------- 🎁 루카 보상 — 과일 · 스페셜 과일 · 강화 XP (v1.1.0-r9) ---------- */
 .rwbar{
-  display:flex;align-items:center;gap:7px;flex-wrap:wrap;
-  margin-top:10px;padding:8px 11px;border-radius:12px;
-  background:#fff;border:1px solid var(--line);
+  margin-top:10px;padding:11px 13px;border-radius:14px;
+  background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);
 }
 .rwbar[data-s="pend"]{background:var(--sage-bg);border-color:var(--sage-line)}
-.rwbar[data-s="draft"]{background:#FDF8EC;border-color:#E9DFC9}
-.rwbar .rwi{font-size:15px;line-height:1;flex:none}
-.rwbar .rwt{min-width:0;flex:1 1 190px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.rwbar .rwt b{font-size:12.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
-.rwbar .rwt span{font-size:11.5px;color:var(--muted);line-height:1.4}
-.rgrp{
-  display:inline-flex;align-items:center;gap:4px;flex:none;
-  background:var(--cream2);border:1px solid var(--line);border-radius:999px;
-  padding:2px 5px 2px 8px;
+.rwbar[data-s="draft"]{background:#FDF8EC;border-color:#E6DABE}
+
+/* 제목 줄 */
+.rwhead{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;min-width:0}
+.rwbar .rwh1{display:flex;align-items:center;gap:5px;flex:none}
+.rwbar .rwi{font-size:13.5px;line-height:1;flex:none}
+.rwbar .rwt{font-size:12.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.rwbar .rwd{
+  font-size:11px;color:var(--muted);line-height:1.35;letter-spacing:-.005em;
+  min-width:0;flex:1 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
-.rgrp .rgl{font-size:13px;line-height:1;flex:none}
-.rgn{
-  font-size:12.5px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;
-  min-width:2.5em;text-align:center;line-height:1.25;
+
+/* 세 칸 — 폭·높이·글자 크기를 칸마다 똑같이 */
+.rwgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:9px}
+.rwcell{
+  display:flex;flex-direction:column;gap:6px;min-width:0;
+  padding:7px 7px 6px;border-radius:11px;
+  background:var(--cream2);border:1px solid var(--line2);
 }
-.rgn[data-d="1"]{color:#A9700F}
-.rgn .dl{font-style:normal;font-size:10.5px;font-weight:700;margin-left:1px;letter-spacing:-.02em}
-.rgtk{font-style:normal;font-size:10.5px;font-weight:700;color:#7C5E1E;background:#FDF6E4;
-  border:1px solid #EADCC0;border-radius:999px;padding:1px 6px;margin-left:1px;white-space:nowrap}
-.rgtk[hidden]{display:none}
+.rwbar[data-s="pend"] .rwcell,.rwbar[data-s="draft"] .rwcell{
+  background:rgba(255,255,255,.74);border-color:rgba(255,255,255,.92);
+}
+.rwc-t{
+  display:flex;align-items:center;justify-content:center;gap:3px;
+  height:14px;font-size:11px;font-weight:600;color:var(--ink2);line-height:14px;
+  letter-spacing:-.01em;white-space:nowrap;overflow:hidden;
+}
+.rwc-t i{font-style:normal;font-size:11px;line-height:1}
+.rwc-s{display:flex;align-items:center;justify-content:center;height:15px;line-height:1}
+
+/* − 숫자 ＋ — 버튼 높이·너비와 숫자 기준선을 세 칸 모두 같게 */
+.rwstep{display:flex;align-items:center;justify-content:center;gap:4px;height:30px}
 .rstep{
-  width:24px;height:24px;flex:none;border-radius:50%;border:1px solid var(--line);background:#fff;
-  color:var(--ink2);font-size:13px;font-weight:700;line-height:1;padding:0;
+  width:30px;height:30px;flex:none;border-radius:9px;border:1px solid var(--line);background:#fff;
+  color:var(--ink2);font-size:14px;font-weight:700;line-height:1;padding:0;
   display:grid;place-items:center;cursor:pointer;font-family:inherit;
 }
 .rstep:hover{background:#fff;border-color:#CBBFA6}
+.rstep:active{background:var(--cream2)}
 .rstep:disabled{opacity:.34;cursor:default}
 .rstep:disabled:hover{background:#fff;border-color:var(--line)}
 .rstep:focus-visible{outline:2px solid var(--sage-line);outline-offset:1px}
-.rwa{flex:none;margin-left:auto;order:5;display:flex;align-items:center;gap:6px}
-.rwbar .btn.send{height:29px;font-size:12px;border-color:var(--navy);background:var(--navy);color:#fff}
-.rwbar .btn.send:hover{background:#1B2E3D;border-color:#1B2E3D}
-.rwbar .btn.send:disabled{background:#F1EEE6;border-color:var(--line);color:var(--faint)}
-.rwbar .btn.undo{height:29px;font-size:12px;background:#fff;color:var(--ink2)}
-.rwmsg{flex:1 1 100%;order:6;font-size:11px;color:var(--muted);line-height:1.4}
+.rgn{
+  flex:0 1 auto;min-width:2.4em;padding:0 1px;text-align:center;
+  font-size:14px;font-weight:700;line-height:1;color:var(--ink);letter-spacing:-.01em;
+  font-variant-numeric:tabular-nums;font-feature-settings:"tnum" on;
+}
+.rgn[data-d="1"]{color:#A9700F}
+.rgtk{
+  font-style:normal;font-size:10px;font-weight:700;color:#7C5E1E;background:#FDF6E4;
+  border:1px solid #EADCC0;border-radius:999px;padding:0 5px;line-height:14px;white-space:nowrap;
+}
+.rgtk[hidden]{display:none}
+
+/* 상태 한 줄 + 초기화 · 보내기 */
+.rwfoot{display:flex;align-items:center;gap:8px;margin-top:9px;min-width:0}
+.rwmsg{flex:1 1 auto;min-width:0;font-size:11px;color:var(--muted);line-height:1.4;letter-spacing:-.005em}
 .rwmsg:empty{display:none}
 .rwmsg[data-k="ok"]{color:var(--sage)}
 .rwmsg[data-k="err"]{color:var(--rose)}
 .rwmsg[data-k="pend"]{color:#8A6A2A}
 .rwmsg[data-k="draft"]{color:#8A6A2A}
-@media (max-width:900px){
-  .rwbar .rwt{flex:1 1 auto;min-width:0;gap:6px}
-  /* 좁으면 설명 글자를 접어 한 줄을 아낀다 — 상태는 아래 한 줄이 알려 준다 */
-  .rwbar .rwt span{display:none}
-  .rwbar .rwa{margin-left:auto;order:5}
+.rwa{display:flex;align-items:center;gap:6px;flex:none;margin-left:auto}
+.rwbar .btn{height:32px;font-size:12.5px;padding:0 14px;border-radius:10px}
+.rwbar .btn.undo{background:#fff;color:var(--ink2)}
+.rwbar .btn.undo:hover{background:var(--cream2)}
+.rwbar .btn.send{border-color:var(--navy);background:var(--navy);color:#fff;font-weight:700}
+.rwbar .btn.send:hover{background:#1B2E3D;border-color:#1B2E3D}
+.rwbar .btn.send:disabled{background:#F1EEE6;border-color:var(--line);color:var(--faint);font-weight:600}
+
+/* 폰·태블릿 세로 — 상태는 위, 버튼은 아래 한 줄 (엄지로 누르기 좋게) */
+@media (max-width:999px){
+  .rwfoot{flex-direction:column;align-items:stretch;gap:7px}
+  .rwmsg{order:1;flex:0 0 auto}
+  .rwa{order:2;margin-left:0}
+  .rwbar .btn{height:38px;font-size:13px}
+  .rwbar .btn.send{flex:1 1 auto}
+  .rwbar .btn.undo{flex:0 0 auto;min-width:78px}
 }
 @media (max-width:560px){
-  .rwbar{padding:7px 10px;gap:6px}
-  .rgrp{padding:2px 4px 2px 7px}
-  .rgrp .rgl{font-size:12px}
-  .rgn{min-width:2.2em;font-size:12px}
-  .rstep{width:23px;height:23px}
-  .rwbar .rwa{flex:0 0 auto;margin-left:auto;order:5}
-  .rwbar .rwa .btn{flex:0 0 auto;padding:0 13px}
+  .rwbar{padding:10px}
+  .rwhead{gap:5px}
+  .rwbar .rwt{font-size:12px}
+  .rwgrid{gap:6px;margin-top:8px}
+  .rwcell{padding:6px 5px 5px;gap:5px}
+  .rwstep{gap:3px;height:28px}
+  .rstep{width:28px;height:28px;border-radius:8px;font-size:13px}
+  .rgn{font-size:13.5px;min-width:2.3em}
+}
+/* 아주 좁은 폰(360px) — 세 칸이 넘치지 않게 버튼을 한 단계 작게 */
+@media (max-width:380px){
+  .rstep{width:26px;height:26px;font-size:12.5px}
+  .rwstep{gap:2px;height:26px}
+  .rgn{font-size:13px;min-width:2.2em}
+  .rwc-t{font-size:10.5px}
+}
+
+/* 넓은 화면 — 제목 왼쪽 · 세 칸 가운데 · 버튼 오른쪽 (한 줄) */
+@media (min-width:1000px){
+  .rwbar{
+    display:grid;align-items:center;column-gap:16px;row-gap:6px;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    grid-template-areas:"head grid acts" "head msg acts";
+  }
+  .rwfoot{display:contents}          /* 한 줄에 펼치기 — 상태는 세 칸 아래, 버튼은 오른쪽 */
+  .rwhead{grid-area:head;flex-direction:column;align-items:flex-start;gap:3px;flex-wrap:nowrap;max-width:240px}
+  .rwbar .rwd{white-space:normal;display:block;flex:0 0 auto}
+  .rwgrid{grid-area:grid;margin-top:0}
+  .rwmsg{grid-area:msg;flex:0 0 auto;text-align:left;align-self:start}
+  .rwa{grid-area:acts;margin-left:0}
+  .rwbar .btn{height:34px;padding:0 16px}
 }
 
 
@@ -620,34 +676,48 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
     </div>
   </section>
 
-  <!-- v1.1.0-r7 — 🎁 루카 보상: 과일 · 스페셜 과일 · 강화 XP 를 주거나 뺏는다 -->
+  <!-- v1.1.0-r9 — 🎁 루카 보상: 과일 · 스페셜 과일 · 강화 XP 를 주거나 뺏는다 -->
   <section class="rwbar" id="rwBar" data-s="off" aria-label="루카 보상">
-    <span class="rwi" aria-hidden="true">🎁</span>
-    <span class="rwt"><b>루카 보상</b><span id="rwDesc">태블릿에서 바로 반영돼요</span></span>
-    <span class="rgrp" role="group" aria-label="과일">
-      <span class="rgl" aria-hidden="true">🍎</span>
-      <button class="rstep" type="button" data-k="f" data-d="-1" aria-label="과일 하나 뺏기" title="과일 하나 뺏기">−</button>
-      <b class="rgn" id="rwNf">—</b>
-      <button class="rstep" type="button" data-k="f" data-d="1" aria-label="과일 하나 주기" title="과일 하나 주기">＋</button>
-    </span>
-    <span class="rgrp" role="group" aria-label="스페셜 과일">
-      <span class="rgl" aria-hidden="true">🌟</span>
-      <button class="rstep" type="button" data-k="s" data-d="-1" aria-label="스페셜 과일 하나 뺏기" title="스페셜 과일 하나 뺏기">−</button>
-      <b class="rgn" id="rwNs">—</b>
-      <button class="rstep" type="button" data-k="s" data-d="1" aria-label="스페셜 과일 하나 주기" title="스페셜 과일 하나 주기">＋</button>
-    </span>
-    <span class="rgrp" role="group" aria-label="강화 XP">
-      <span class="rgl" aria-hidden="true">⚡</span>
-      <button class="rstep" type="button" data-k="x" data-d="-1" aria-label="강화 XP 한 칸 뺏기" title="강화 XP 한 칸 뺏기">−</button>
-      <b class="rgn" id="rwNx">—</b>
-      <button class="rstep" type="button" data-k="x" data-d="1" aria-label="강화 XP 한 칸 주기" title="강화 XP 한 칸 주기">＋</button>
-      <i class="rgtk" id="rwTk" hidden>🎟 0</i>
-    </span>
-    <span class="rwa">
-      <button class="btn undo" type="button" id="rwUndo" hidden>되돌리기</button>
-      <button class="btn send" type="button" id="rwSend" disabled>보내기</button>
-    </span>
-    <span class="rwmsg" id="rwMsg" role="status" aria-live="polite"></span>
+    <div class="rwhead">
+      <span class="rwh1"><i class="rwi" aria-hidden="true">🎁</i><b class="rwt">루카 보상</b></span>
+      <span class="rwd" id="rwDesc">태블릿에서 바로 반영돼요</span>
+    </div>
+    <div class="rwgrid">
+      <div class="rwcell" role="group" aria-label="과일">
+        <span class="rwc-t"><i aria-hidden="true">🍎</i><span>과일</span></span>
+        <div class="rwstep">
+          <button class="rstep" type="button" data-k="f" data-d="-1" aria-label="과일 하나 뺏기" title="과일 하나 뺏기">−</button>
+          <b class="rgn" id="rwNf">—</b>
+          <button class="rstep" type="button" data-k="f" data-d="1" aria-label="과일 하나 주기" title="과일 하나 주기">＋</button>
+        </div>
+        <span class="rwc-s" aria-hidden="true"></span>
+      </div>
+      <div class="rwcell" role="group" aria-label="스페셜 과일">
+        <span class="rwc-t"><i aria-hidden="true">🌟</i><span>스페셜 과일</span></span>
+        <div class="rwstep">
+          <button class="rstep" type="button" data-k="s" data-d="-1" aria-label="스페셜 과일 하나 뺏기" title="스페셜 과일 하나 뺏기">−</button>
+          <b class="rgn" id="rwNs">—</b>
+          <button class="rstep" type="button" data-k="s" data-d="1" aria-label="스페셜 과일 하나 주기" title="스페셜 과일 하나 주기">＋</button>
+        </div>
+        <span class="rwc-s" aria-hidden="true"></span>
+      </div>
+      <div class="rwcell" role="group" aria-label="강화 XP">
+        <span class="rwc-t"><i aria-hidden="true">⚡</i><span>강화 XP</span></span>
+        <div class="rwstep">
+          <button class="rstep" type="button" data-k="x" data-d="-1" aria-label="강화 XP 한 칸 뺏기" title="강화 XP 한 칸 뺏기">−</button>
+          <b class="rgn" id="rwNx">—</b>
+          <button class="rstep" type="button" data-k="x" data-d="1" aria-label="강화 XP 한 칸 주기" title="강화 XP 한 칸 주기">＋</button>
+        </div>
+        <span class="rwc-s"><i class="rgtk" id="rwTk" hidden>🎟 0</i></span>
+      </div>
+    </div>
+    <div class="rwfoot">
+      <span class="rwmsg" id="rwMsg" role="status" aria-live="polite"></span>
+      <span class="rwa">
+        <button class="btn undo" type="button" id="rwUndo" hidden>초기화</button>
+        <button class="btn send" type="button" id="rwSend" disabled>보내기</button>
+      </span>
+    </div>
   </section>
 
   <div class="sumhead">
