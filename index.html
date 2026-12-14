@@ -267,12 +267,15 @@ h1,h2,h3{margin:0;font-weight:700}
 .rwbar .btn.send:hover{background:#1B2E3D;border-color:#1B2E3D}
 .rwbar .btn.send:disabled{background:#F1EEE6;border-color:var(--line);color:var(--faint);font-weight:600}
 
-/* 폰·태블릿 세로 — 상태는 위, 버튼은 아래 한 줄 (엄지로 누르기 좋게) */
+/* 손가락으로 누르기 좋은 높이 (태블릿까지) */
 @media (max-width:999px){
+  .rwbar .btn{height:38px;font-size:13px}
+}
+/* 폰 — 상태는 위, 초기화·보내기는 아래 한 줄 */
+@media (max-width:640px){
   .rwfoot{flex-direction:column;align-items:stretch;gap:7px}
   .rwmsg{order:1;flex:0 0 auto}
   .rwa{order:2;margin-left:0}
-  .rwbar .btn{height:38px;font-size:13px}
   .rwbar .btn.send{flex:1 1 auto}
   .rwbar .btn.undo{flex:0 0 auto;min-width:78px}
 }
