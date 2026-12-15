@@ -97,5 +97,5 @@ state.study.mealDates · selfDates · state.mind
 ## 파일
 
 - `index.html` — 앱 본체(단일 HTML, Pretendard CDN만 사용)
-- `manifest.webmanifest` · `sw.js` (`routine-check-v1.1.0-r9`) · `icon-192.png` · `icon-512.png` · `apple-touch-icon.png` (아이콘 A안 · 딥 네이비 체크 카드, 경로에 `?v=2`)
+- `manifest.webmanifest` · `sw.js` (`routine-check-v1.1.0-r10`) · `icon-192.png` · `icon-512.png` · `icon-maskable-192.png` · `icon-maskable-512.png` · `apple-touch-icon.png` (아이콘 B안 · 남색 배경 + 금색 체크 링 + 「루틴」「체크」 두 줄, 경로에 `?v=3` — 설치된 앱을 지우지 않고 아이콘만 갱신되도록 판을 올림)
 - `.nojekyll` — GitHub Pages 그대로 서빙
