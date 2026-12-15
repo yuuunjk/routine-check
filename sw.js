@@ -5,15 +5,20 @@
    r6 — 🔄 아래로 당겨 새로고침해도 보던 날짜·달력 그대로 (index.html 캐시 갱신)
    r7 — 📱 매니페스트 orientation 제거: 기기의 회전 잠금(세로 고정/자동 회전) 설정을 따름
    r8 — 🎁 루카 보상(과일·스페셜 과일·강화 XP 주기/뺏기) + 원격 보상 신호·적용 확인 (index.html 캐시 갱신)
-   r9 — 🎁 보상 줄 정렬 정리: 세 칸(과일·스페셜 과일·강화 XP) 같은 폭·높이, 숫자 기준선 일치 (index.html 캐시 갱신) */
-const CACHE = 'routine-check-v1.1.0-r9';
+   r9 — 🎁 보상 줄 정렬 정리: 세 칸(과일·스페셜 과일·강화 XP) 같은 폭·높이, 숫자 기준선 일치 (index.html 캐시 갱신)
+   r10 — 🎨 앱 아이콘 새로: 남색 배경·금색 체크 링·「루틴」「체크」두 줄 ·
+     maskable을 따로 그려(내용 80%) 안드로이드가 모서리를 잘라도 글자가 안 잘리게 — icon-maskable-192 · 512.png
+     아이콘 주소는 `?v=3` (아이콘만 바뀜 · 화면 판은 v1.1.0 그대로) */
+const CACHE = 'routine-check-v1.1.0-r10';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icon-192.png?v=2',
-  './icon-512.png?v=2',
-  './apple-touch-icon.png?v=2'
+  './icon-192.png?v=3',
+  './icon-512.png?v=3',
+  './icon-maskable-192.png?v=3',
+  './icon-maskable-512.png?v=3',
+  './apple-touch-icon.png?v=3'
 ];
 
 self.addEventListener('install', event => {
