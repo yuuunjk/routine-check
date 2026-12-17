@@ -9,7 +9,8 @@
    r10 — 🎨 앱 아이콘 새로: 남색 배경·금색 체크 링·「루틴」「체크」두 줄 ·
      maskable을 따로 그려(내용 80%) 안드로이드가 모서리를 잘라도 글자가 안 잘리게 — icon-maskable-192 · 512.png
      아이콘 주소는 `?v=3` (아이콘만 바뀜 · 화면 판은 v1.1.0 그대로) */
-const CACHE = 'routine-check-v1.1.0-r10';
+/* r11 — 🏠 2026-12-18 — 보던 탭·화면 기억(localStorage)을 sessionStorage 로 옮겨, 앱을 끝까지 닫았다 새로 열면 기본 홈 화면부터 연다 (같은 창 새로고침은 그대로). 화면 버전 그대로, 캐시만 올림 */
+const CACHE = 'routine-check-v1.1.0-r11';
 const ASSETS = [
   './',
   './index.html',

@@ -890,7 +890,9 @@ let sample = false;
 
 /* ---------- 🔄 새로고침해도 보던 날짜·달력 그대로 (2026-12-08) ----------
    폰에서 아래로 당겨 새로고침하면 화면이 다시 열려 늘 오늘로 돌아간다.
-   보던 날짜(ui.sel)와 달력 펼침·보던 달을 localStorage 'luka.routinecheck.page.v1' 에 적어 둔다.
+   보던 날짜(ui.sel)와 달력 펼침·보던 달을 sessionStorage 'luka.routinecheck.page.v1' 에 적어 둔다.
+     · 2026-12-18 — localStorage 대신 sessionStorage (사용자: "모든 앱은 종료했다가 새로 열면 가장
+       기본적인 홈화면을 열도록 해") — 같은 창에서 새로고침하면 그대로, 앱을 끝까지 닫았다 새로 열면 늘 오늘.
      · 같은 날 안에서만 되통린다 — 날이 바뀌었거나 앞선 미래 날짜면 오늘로 돌아간다(지난 날에 갇히지 않게).
      · 날짜 하나에 묶여 있어 기록 수는 상관없다 — 되통린 날 기록이 없으면 앱이 원래 하던 대로 '기록이 없어요' 화면을 띄운다. */
 const PAGE_KEY = 'luka.routinecheck.page.v1';
@@ -901,14 +903,14 @@ function dayKeyOfStamp(t){
 }
 function savePageState(){
   try{
-    localStorage.setItem(PAGE_KEY, JSON.stringify({
+    sessionStorage.setItem(PAGE_KEY, JSON.stringify({
       sel: ui.sel, cal: !!ui.cal.open, y: ui.cal.y || 0, m: ui.cal.m || 0, at: Date.now()
     }));
   }catch(e){}
 }
 function restorePageState(){
   let s = null;
-  try{ s = JSON.parse(localStorage.getItem(PAGE_KEY) || 'null'); }catch(e){ s = null; }
+  try{ s = JSON.parse(sessionStorage.getItem(PAGE_KEY) || 'null'); }catch(e){ s = null; }
   if(!s || typeof s !== 'object') return;
   const today = todayKey();
   const ok = typeof s.sel === 'string' && s.sel <= today && dayKeyOfStamp(s.at) === today;
