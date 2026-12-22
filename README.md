@@ -74,6 +74,15 @@ LUKA의 하루(루틴·공부·보너스)를 엄마가 폰/PC에서 한눈에 �
   이 앱은 그 파일을 읽어 `[반영됨]` 으로 바꾸고 보유 수도 ack 값으로 맞춥니다.
 - 두 예약 날짜(`2099-12-30`·`2099-12-31`)는 **백업 목록·최근 백업·복원 팝업에 나오지 않습니다.**
 
+## ⚡ 자동 동기화 (v1.1.0-r12 · 2026-12-22)
+
+- 화면이 켜져 있는 동안(`!document.hidden`) **10초마다** 드라이브 백업 목록을 확인합니다.
+  바뀐 날짜(`modified`·`size` 가 달라진 파일)만 다시 받아 화면에 바로 반영하고, 같은 파일은 다시 받지 않습니다.
+- 타임머신 신호(`2099-12-31`)와 보상 확인(`2099-12-30`)도 같은 10초 주기에 함께 봅니다.
+- 화면으로 돌아올 때(`visibilitychange`)는 8초·30초 대기 제한 없이 바로 확인합니다(포커스 포함 · 1.2초 중복 방지).
+- 보내기([이 날 열어주기] · [보내기])는 누르는 즉시 전송합니다(디바운스 없음 · 진행 중 가드는 그대로).
+- 통신이 잠깐 끊겨도 이미 불러온 기록은 그대로 두고, 3번 연속 실패했을 때만 오류로 알립니다.
+
 ## 연결 방법 (부모가 한 번만)
 
 1. 루틴 앱이 쓰는 Apps Script 웹앱 주소(`https://script.google.com/macros/s/…/exec`)를 넣습니다.
@@ -97,5 +106,5 @@ state.study.mealDates · selfDates · state.mind
 ## 파일
 
 - `index.html` — 앱 본체(단일 HTML, Pretendard CDN만 사용)
-- `manifest.webmanifest` · `sw.js` (`routine-check-v1.1.0-r10`) · `icon-192.png` · `icon-512.png` · `icon-maskable-192.png` · `icon-maskable-512.png` · `apple-touch-icon.png` (아이콘 B안 · 남색 배경 + 금색 체크 링 + 「루틴」「체크」 두 줄, 경로에 `?v=3` — 설치된 앱을 지우지 않고 아이콘만 갱신되도록 판을 올림)
+- `manifest.webmanifest` · `sw.js` (`routine-check-v1.1.0-r12`) · `icon-192.png` · `icon-512.png` · `icon-maskable-192.png` · `icon-maskable-512.png` · `apple-touch-icon.png` (아이콘 B안 · 남색 배경 + 금색 체크 링 + 「루틴」「체크」 두 줄, 경로에 `?v=3` — 설치된 앱을 지우지 않고 아이콘만 갱신되도록 판을 올림)
 - `.nojekyll` — GitHub Pages 그대로 서빙

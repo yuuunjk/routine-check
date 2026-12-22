@@ -806,6 +806,14 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
      예약 날짜 파일(2099-12-31)의 state.rw = { at, cmds:[{ id, at, f, s, x }] } 이고, tm 칸은 그대로 지킵니다.
    · 태블릿 루틴 앱이 적용하면 ack 파일(2099-12-30)에 적용한 id 와 보유 수를 적습니다 —
      그 id 를 보면 [반영됨] 으로 바꾸고, 보유 수도 그 값으로 맞춥니다(6초마다 조용히 확인 · 20분까지).
+
+   v1.1.0-r12 — ⚡ 수신 10초 동기화 + 화면 복귀 즉시 확인 (2026-12-22 · 화면 버전 v1.1.0 유지)
+   · 화면이 켜져 있는 동안(!document.hidden) 10초(10000ms)마다 드라이브 백업 목록을 확인합니다.
+     modified·size 가 바뀐 날짜만 다시 받아 화면에 바로 반영(같은 파일은 다시 안 받음)하고,
+     타임머신 신호(2099-12-31)·보상 확인(2099-12-30)도 같은 주기에 봅니다.
+   · 화면으로 돌아올 때(visibilitychange)는 8초/30초 대기 제한 없이 바로 확인합니다(focus 포함 · 1.2초 중복 방지).
+   · 보내기(타임머신·보상 신호)는 원래대로 누르는 즉시 전송(디바운스 없음 · 진행 중 가드 유지).
+   · 통신이 잠깐 끊겨도 이미 불러온 기록은 그대로 두고, 3번 연속 실패할 때만 오류로 알립니다.
    ===================================================================== */
 'use strict';
 
@@ -2133,28 +2141,34 @@ async function rwSignalState(){
   if(!st || st.cleared) return null;
   return st;
 }
-/* 태블릿이 남긴 적용 확인(ack) 읽기 — 반영된 명령은 outbox 에서 [확인됨] 으로 */
+/* 태블릿이 남긴 적용 확인(ack) 읽기 — 반영된 명령은 outbox 에서 [확인됨] 으로
+   v1.1.0-r12 — 10초 확인과 rwTimer(6초)가 겹쳐 같은 파일을 두 번 읽지 않게 진행 중 가드를 둔다 */
+let rwAckBusy = false;
 async function rwLoadAck(){
-  if(!baseEndpoint()) return;
-  const r = await api({ action:'backupGet', day:RW_ACK_DAY });
-  if(!(r.ok && r.data && r.data.ok !== false)) return;
-  const data = r.data.data || {};
-  const st = (data.state && typeof data.state === 'object') ? data.state : null;
-  if(!st || !Array.isArray(st.ack)) return;
-  const ids = st.ack.map(String);
-  const at = String(st.at || data.savedAt || '');
-  const totals = (st.totals && typeof st.totals === 'object') ? st.totals : null;
-  const same = at === rwAck.at && ids.join('|') === rwAck.ids.join('|');
-  rwAck = { at, ids, totals };
-  let marked = false;
-  const out = rwOutLoad();
-  out.forEach(c => { if(!c.ackedAt && ids.indexOf(String(c.id)) >= 0){ c.ackedAt = at || new Date().toISOString(); marked = true; } });
-  if(marked){
-    rwOutSave(out);
-    if(!rwPending().length) rwTimerStop();
-    rwRefreshToday();
-  }
-  if(!same || marked) rwRender();
+  if(rwAckBusy || !baseEndpoint()) return;
+  rwAckBusy = true;
+  try{
+    const r = await api({ action:'backupGet', day:RW_ACK_DAY });
+    if(!(r.ok && r.data && r.data.ok !== false)) return;
+    const data = r.data.data || {};
+    const st = (data.state && typeof data.state === 'object') ? data.state : null;
+    if(!st || !Array.isArray(st.ack)) return;
+    const ids = st.ack.map(String);
+    const at = String(st.at || data.savedAt || '');
+    const totals = (st.totals && typeof st.totals === 'object') ? st.totals : null;
+    const same = at === rwAck.at && ids.join('|') === rwAck.ids.join('|');
+    rwAck = { at, ids, totals };
+    let marked = false;
+    const out = rwOutLoad();
+    out.forEach(c => { if(!c.ackedAt && ids.indexOf(String(c.id)) >= 0){ c.ackedAt = at || new Date().toISOString(); marked = true; } });
+    if(marked){
+      rwOutSave(out);
+      if(!rwPending().length) rwTimerStop();
+      rwFlash = null;            /* v1.1.0-r12 — 반영을 확인하면 '⏳ 보냈어요' 잠깐 띠를 거두고 바로 '✅ 반영했어요'를 보여 준다 */
+      rwRefreshToday();
+    }
+    if(!same || marked) rwRender();
+  } finally { rwAckBusy = false; }
 }
 /* 반영된 뒤 오늘 백업을 한 번 다시 받아 진행률도 함께 맞춘다 */
 async function rwRefreshToday(){
@@ -2398,19 +2412,85 @@ $('eyeBtn').addEventListener('click', () => {
 });
 $('connBtn').addEventListener('click', openConn);
 
-/* 돌아오면 자동 갱신 */
-let lastVisible = Date.now();
-document.addEventListener('visibilitychange', () => {
-  if(document.visibilityState === 'visible'){
-    if(Date.now() - lastVisible > 8000 && savedUrl && !loading && Date.now() - lastLoad > 30 * 1000){
-      loadData(true);
+/* =====================================================================
+   v1.1.0-r12 — ⚡ 10초 자동 확인 · 화면 복귀 즉시 확인
+   ---------------------------------------------------------------------
+   · 화면이 켜져 있는 동안(!document.hidden) 10초마다 pollSheet() —
+     드라이브 목록(backupList)을 확인해 바뀐 날짜만 다시 받고, 타임머신 신호·보상 확인(ack)도 함께 본다.
+     실패해도 이미 불러온 기록은 그대로 두고, 3번 연속 실패할 때만 오류로 알린다.
+   · 화면으로 돌아올 때(visibilitychange)는 대기 제한 없이 바로 확인한다.
+   ===================================================================== */
+const POLL_MS = 10000;
+let pollBusy = false, pollFails = 0;
+
+async function pollSheet(){
+  if(!savedUrl || document.hidden || loading || pollBusy) return;
+  pollBusy = true;
+  let changed = false;
+  try{
+    const list = await api({ action:'backupList' });
+    if(!(list.ok && list.data && list.data.ok !== false)) throw new Error(errText(list));
+    const next = (Array.isArray(list.data.files) ? list.data.files : []).map(normFile).filter(Boolean)
+      .sort((a,b) => b.day.localeCompare(a.day));
+    const prev = {};
+    listFiles.forEach(f => { prev[f.day] = f; });
+    const watch = new Set(lastDays(7)); watch.add(ui.sel);
+    const need = [];
+    next.forEach(f => {
+      const p = prev[f.day];
+      if(p && p.at === f.at && p.size === f.size && p.modified === f.modified) return;
+      if(watch.has(f.day)) need.push(f.day); else changed = true;
+    });
+    const gone = listFiles.filter(f => !next.some(n => n.day === f.day)).map(f => f.day);
+    gone.forEach(d => { delete snaps[d]; reqDays.delete(d); });
+    if(gone.length) changed = true;
+    listFiles = next;
+    for(const d of need){
+      delete snaps[d]; reqDays.delete(d);
+      await fetchDay(d);
+      changed = true;
     }
-    lastVisible = Date.now();
+    const wasErr = status !== 'live';
+    const miss = need.filter(d => fileFor(d) && !snaps[d]);
+    status = 'live'; pollFails = 0; lastLoad = Date.now(); syncAt = hhmm(new Date());
+    errMsg = miss.length ? `${miss.length}일 기록을 받지 못했어요` : '';
+    /* ⏳ 타임머신 신호 · 🎁 보상 확인(ack) — 바뀌었으면 다시 그린다 */
+    const tmBefore = JSON.stringify(rtmSig);
+    try{ await rtmLoad(); }catch(e){}
+    if(tmBefore !== JSON.stringify(rtmSig)) changed = true;
+    if(rwPending().length){
+      const ackBefore = rwAck.at + '|' + rwAck.ids.join(',');
+      try{ await rwLoadAck(); }catch(e){}
+      if(ackBefore !== rwAck.at + '|' + rwAck.ids.join(',')) changed = true;
+    }
+    if(changed || wasErr || miss.length) renderAll();
+    else renderSync();
+  }catch(e){
+    pollFails++;
+    if(pollFails >= 3 && status === 'live'){
+      status = 'error';
+      errMsg = String(e && e.message ? e.message : e) || '불러오지 못했어요';
+      renderBanner(); renderSync();
+    }
   }
+  pollBusy = false;
+}
+
+/* 돌아오면 자동 갱신 — v1.1.0-r12: 대기 제한(8초·30초) 없이 바로 확인 */
+let lastAutoAt = 0;
+function autoPoll(){
+  if(!savedUrl || document.hidden || loading) return;
+  const now = Date.now();
+  if(now - lastAutoAt < 1200) return;   // visibilitychange 와 focus 가 잇달아 와도 한 번만
+  lastAutoAt = now;
+  pollSheet();
+}
+document.addEventListener('visibilitychange', () => {
+  if(document.visibilityState === 'visible') autoPoll();
 });
-window.addEventListener('focus', () => {
-  if(savedUrl && !loading && Date.now() - lastLoad > 60 * 1000) loadData(true);
-});
+window.addEventListener('focus', () => autoPoll());
+/* 10초마다 — 화면이 켜져 있는 동안만(!document.hidden) */
+setInterval(() => { if(!document.hidden) pollSheet(); }, POLL_MS);
 
 /* 서비스 워커 (https 에서만) */
 if('serviceWorker' in navigator && location.protocol === 'https:'){

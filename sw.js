@@ -10,7 +10,9 @@
      maskable을 따로 그려(내용 80%) 안드로이드가 모서리를 잘라도 글자가 안 잘리게 — icon-maskable-192 · 512.png
      아이콘 주소는 `?v=3` (아이콘만 바뀜 · 화면 판은 v1.1.0 그대로) */
 /* r11 — 🏠 2026-12-18 — 보던 탭·화면 기억(localStorage)을 sessionStorage 로 옮겨, 앱을 끝까지 닫았다 새로 열면 기본 홈 화면부터 연다 (같은 창 새로고침은 그대로). 화면 버전 그대로, 캐시만 올림 */
-const CACHE = 'routine-check-v1.1.0-r11';
+/* r12 — ⚡ 2026-12-22 — 화면이 켜져 있는 동안 10초(10000ms)마다 드라이브 백업 변동·타임머신 신호·보상 확인을 보고,
+     화면으로 돌아올 때(visibilitychange)는 대기 제한 없이 바로 확인한다 (index.html 캐시 갱신 · 화면 버전 v1.1.0 그대로) */
+const CACHE = 'routine-check-v1.1.0-r12';
 const ASSETS = [
   './',
   './index.html',
