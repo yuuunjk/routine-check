@@ -611,6 +611,88 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
   .foot{margin-top:13px}
   .dlg{padding:18px 16px 14px}
 }
+
+/* =====================================================================
+   v1.2.0 — 2안 · 탭 전환형 원격 패널 (⏳ 타임머신 | ⏰ 시간·연장 | 📋 모드)
+   기존 팔레트(--cream/--line/--navy/--sage)와 tmchip·btn 스타일을 그대로 쓴다.
+   ===================================================================== */
+.rcpanel{margin-top:8px;border:1px solid #E9DFC9;border-radius:12px;background:#F8F4EA;overflow:hidden}
+.rcpanel .tmbar{margin-top:0;border:0;border-radius:0;background:transparent;padding:7px 11px 6px}
+.rcpanel .tmbar[data-s="pending"]{background:var(--sage-bg)}
+.rcpanel:has(#tmBar[hidden]){display:none}
+.rcrows{border-top:1px solid #EFE7D5;background:#FCFAF4}
+.rcrow{display:flex;align-items:center;gap:8px;padding:5px 11px;min-height:37px;flex-wrap:wrap}
+.rcrow + .rcrow{border-top:1px dashed #EDE4D0}
+.rcl{flex:none;width:72px;font-size:11px;font-weight:700;letter-spacing:.01em;color:#7C6B4A;white-space:nowrap;line-height:1.3}
+.rcg{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.rcgrp{display:inline-flex;align-items:center;gap:5px;flex:none;flex-wrap:wrap}
+.rcsep{flex:none;width:1px;height:18px;background:#E7DCC4;margin:0 4px}
+.rcnow{font-size:11.5px;color:var(--ink2);white-space:nowrap;line-height:1.35;letter-spacing:-.005em}
+.rcnow b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+.rcnow .arr{color:var(--faint);font-weight:600;padding:0 1px}
+.rcbtn{height:26px;padding:0 9px;border-radius:8px;border:1px solid #E0CEA2;background:#FDF6E4;color:#7C5E1E;
+  font-size:11.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums;
+  display:inline-flex;align-items:center;transition:background .12s,border-color .12s,color .12s}
+.rcbtn:hover{background:#FAEFD3}
+.rcbtn:disabled{opacity:.42;cursor:default}
+.rcbtn:disabled:hover{background:#FDF6E4}
+.rcbtn.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.rcbtn.on:hover{background:#1B2E3D;border-color:#1B2E3D}
+.rcset{display:inline-flex;align-items:center;gap:5px;flex:none;flex-wrap:wrap}
+.rcin{width:62px;height:27px;border:1px solid #DCCBA4;border-radius:8px;background:#fff;text-align:center;
+  font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:.02em;padding:0;
+  font-variant-numeric:tabular-nums;font-feature-settings:"tnum" on}
+.rcin:focus{outline:2px solid var(--sage-line);outline-offset:0;border-color:var(--sage-line)}
+.rcin:disabled{opacity:.55;background:var(--cream2)}
+.rcapply{height:27px;padding:0 11px;font-size:11.5px;border-radius:8px}
+.rcapply:disabled{opacity:.45}
+.rcrst{height:27px}
+.rchint{font-size:11px;color:var(--muted);line-height:1.4;letter-spacing:-.005em;white-space:nowrap}
+.rcmsg{font-size:11px;color:var(--muted);line-height:1.4;margin-left:auto;white-space:nowrap;text-align:right}
+.rcmsg:empty{display:none}
+.rcmsg[data-k="ok"]{color:var(--sage)}
+.rcmsg[data-k="pend"]{color:#7C5E1E}
+.rcmsg[data-k="err"]{color:var(--rose)}
+.rcright{margin-left:auto;display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.rcbtn:focus-visible,.rcseg button:focus-visible,.rcapply:focus-visible,.rcin:focus-visible,.tmchip:focus-visible{outline:2px solid #A9BFAD;outline-offset:2px}
+/* 세그먼트 탭 */
+.rcseg{display:inline-flex;align-items:center;gap:2px;flex:none;margin-left:auto;
+  background:#EFE7D5;border:1px solid #E3D7BC;border-radius:999px;padding:2px}
+.rcseg button{height:24px;padding:0 10px;border-radius:999px;font-size:11.5px;font-weight:700;letter-spacing:-.01em;
+  color:#7C6E55;white-space:nowrap;display:inline-flex;align-items:center;gap:3px;line-height:1;
+  transition:background .12s,color .12s}
+.rcseg button:hover{color:#5F5237}
+.rcseg button[aria-selected="true"]{background:var(--navy);color:#fff}
+.rcseg button[aria-selected="true"]:hover{color:#fff}
+.rc2 .rcbody{display:none}
+.rc2[data-tab="time"] .rcbody[data-tab="time"],
+.rc2[data-tab="mode"] .rcbody[data-tab="mode"]{display:block}
+.rc2:not([data-tab="tm"]) #tmPick{display:none}
+.rc2:not([data-tab="tm"]) .tmbar:not([data-s="pending"]) .tmb{display:none}
+.rc2 .tmchip:disabled{opacity:.5;cursor:default}
+.rc2 .tmchip:disabled:hover{background:#fff;border-color:#E4D9C0}
+.rc2 .tmchip.on:disabled{opacity:.72}
+@media (max-width:900px){
+  .rcright{margin-left:0}
+  .rcsep{display:none}
+}
+@media (max-width:560px){
+  .rcpanel{margin-top:8px}
+  .rcpanel .tmbar{padding:7px 10px;gap:6px}
+  .rcseg{order:6;width:100%;margin-left:0;margin-top:3px}
+  .rcseg button{flex:1 1 0;justify-content:center;padding:0 6px;height:27px}
+  .rcrow{padding:6px 10px;gap:6px}
+  .rcl{flex:0 0 100%;width:auto}
+  .rcg{flex:1 1 100%}
+  .rcnow{white-space:normal}
+  .rchint{white-space:normal}
+  .rcmsg{margin-left:0;text-align:left;white-space:normal;flex:1 1 100%}
+  .rcright{margin-left:0;width:100%;gap:6px}
+  .rcapply{height:30px}
+  .rcin{height:30px}
+  .rcbtn{height:29px}
+}
+
 </style>
 </head>
 <body>
@@ -624,7 +706,7 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
         </svg>
       </span>
       <div class="btext">
-        <b>루틴 확인 <span class="ver" id="verChip">v1.1.0</span><span class="demo" id="demoChip" hidden>예시</span></b>
+        <b>루틴 확인 <span class="ver" id="verChip">v1.2.0</span><span class="demo" id="demoChip" hidden>예시</span></b>
         <span id="brandSub">LUKA의 하루를 한눈에 · 부모용 확인</span>
       </div>
     </div>
@@ -658,12 +740,57 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
         <button class="btn" id="calBtn" aria-expanded="false">달력</button>
       </div>
     </div>
-    <div class="tmbar" id="tmBar" data-s="idle" hidden>
-      <span class="tmi" aria-hidden="true">⏳</span>
-      <span class="tmt"><b id="tmTitle">윤박사 타임머신</b><span id="tmDesc">이 날 루틴을 태블릿에서 다시 도전하게 열어 줘요</span></span>
-      <span class="tmpick" id="tmPick" role="group" aria-label="열 루틴 고르기" hidden></span>
-      <span class="tmb"><button class="btn open" type="button" id="tmBtn">이 날 열어주기</button></span>
-      <span class="tmsg" id="tmMsg" role="status" aria-live="polite"></span>
+    <!-- v1.2.0 — 2안 · 탭 전환형 원격 패널 (⏳ 타임머신 | ⏰ 시간·연장 | 📋 모드) -->
+    <div class="rcpanel rc2" id="rcPanel" data-tab="time">
+      <div class="tmbar" id="tmBar" data-s="idle" hidden>
+        <span class="tmi" aria-hidden="true">⏳</span>
+        <span class="tmt"><b id="tmTitle">윤박사 타임머신</b><span id="tmDesc">이 날 루틴을 태블릿에서 다시 도전하게 열어 줘요</span></span>
+        <span class="tmpick" id="tmPick" role="group" aria-label="열 루틴 고르기" hidden></span>
+        <span class="tmb"><button class="btn open" type="button" id="tmBtn">이 날 열어주기</button></span>
+        <span class="rcseg" role="tablist" aria-label="윤박사 원격 도구">
+          <button type="button" role="tab" data-tab="tm" aria-selected="false">⏳ 타임머신</button>
+          <button type="button" role="tab" data-tab="time" aria-selected="true">⏰ 시간·연장</button>
+          <button type="button" role="tab" data-tab="mode" aria-selected="false">📋 모드</button>
+        </span>
+        <span class="tmsg" id="tmMsg" role="status" aria-live="polite"></span>
+      </div>
+      <div class="rcrows rcbody" data-tab="time">
+        <div class="rcrow">
+          <span class="rcg">
+            <span class="rcl">마감 연장</span>
+            <span class="rcnow" id="rcNow">지금 <b>아침</b> 루틴 <b>0/0</b> · 마감 <b id="rcDeadline">08:35</b></span>
+            <span class="rcgrp" role="group" aria-label="마감 연장">
+              <button type="button" class="rcbtn" data-ext="10">＋10분</button>
+              <button type="button" class="rcbtn" data-ext="20">＋20분</button>
+              <button type="button" class="rcbtn" data-ext="30">＋30분</button>
+            </span>
+          </span>
+          <span class="rcsep" aria-hidden="true"></span>
+          <span class="rcg">
+            <span class="rcl">돌아가는 시각</span>
+            <span class="rcset">
+              <input class="rcin tnum" id="rcTime" type="text" inputmode="numeric" maxlength="5" value="16:00" aria-label="오늘 돌아가는 시각 (HH:MM)">
+              <button type="button" class="btn primary rcapply" id="rcApply">적용</button>
+              <button type="button" class="rcbtn rcrst" id="rcClockReset" hidden>원래 시각</button>
+            </span>
+            <span class="rchint" id="rcClockHint">오늘만 · 루틴 시작·마감도 이 시각 기준 (예 16:00 / 21:20)</span>
+          </span>
+          <span class="rcmsg" id="rcMsg" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+      <div class="rcrows rcbody" data-tab="mode">
+        <div class="rcrow">
+          <span class="rcl">오늘 모드</span>
+          <span class="rcgrp" role="group" aria-label="오늘 모드 바꾸기">
+            <button type="button" class="tmchip" data-mode="school" aria-pressed="false">🏫 등교</button>
+            <button type="button" class="tmchip" data-mode="afterschool" aria-pressed="false">🎒 방과후</button>
+            <button type="button" class="tmchip" data-mode="holiday" aria-pressed="false">🗓️ 공휴일</button>
+            <button type="button" class="tmchip" data-mode="vacation" aria-pressed="false">🏖️ 방학</button>
+          </span>
+          <span class="rchint">오늘 하루만 이 모드로 루틴을 보여 줘요</span>
+          <span class="rcmsg" id="rcMsgMode" role="status" aria-live="polite"></span>
+        </div>
+      </div>
     </div>
     <div class="week" id="week" role="group" aria-label="이번 주 기록"></div>
 
@@ -734,7 +861,7 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
   <div class="lower" id="lower"></div>
 
   <footer class="foot">
-    <span class="l"><i aria-hidden="true"></i>routine-check <b id="verFoot">v1.1.0</b> · 루틴 앱 드라이브 백업 · 루틴·공부 기록은 읽기만 · 타임머신·보상 신호만 보내요</span>
+    <span class="l"><i aria-hidden="true"></i>routine-check <b id="verFoot">v1.2.0</b> · 루틴 앱 드라이브 백업 · 루틴·공부 기록은 읽기만 · 타임머신·시간·모드·보상 신호만 보내요</span>
     <span class="r" id="footRight"></span>
   </footer>
 
@@ -808,6 +935,11 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
      그 id 를 보면 [반영됨] 으로 바꾸고, 보유 수도 그 값으로 맞춥니다(6초마다 조용히 확인 · 20분까지).
 
    v1.1.0-r12 — ⚡ 수신 10초 동기화 + 화면 복귀 즉시 확인 (2026-12-22 · 화면 버전 v1.1.0 유지)
+   v1.2.0 — ⏰ 시간·연장 · 📋 모드: 2안 탭 전환형 원격 패널 (2026-12-26)
+     · #tmBar 를 세그먼트 탭(⏳ 타임머신 | ⏰ 시간·연장 | 📋 모드) 구조로 바꿈 — 타임머신 기능·문구 그대로.
+     · 신호 파일(2099-12-31)의 state.ctl 에 명령을 쌓는다 — 마감 연장(ext) · 돌아가는 시각(clock) · 오늘 모드(mode).
+       명령마다 id · ts · targetDate(오늘) — 태블릿은 같은 id 를 한 번만 적용하고 날짜가 다르면 무시한다.
+     · sw 캐시 routine-check-v1.2.0-r1
    · 화면이 켜져 있는 동안(!document.hidden) 10초(10000ms)마다 드라이브 백업 목록을 확인합니다.
      modified·size 가 바뀐 날짜만 다시 받아 화면에 바로 반영(같은 파일은 다시 안 받음)하고,
      타임머신 신호(2099-12-31)·보상 확인(2099-12-30)도 같은 주기에 봅니다.
@@ -817,7 +949,7 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
    ===================================================================== */
 'use strict';
 
-const APP_VERSION = 'v1.1.0';
+const APP_VERSION = 'v1.2.0';
 const URL_KEY = 'routineCheck.url.v1';
 const SECRET_KEY = 'routineCheck.key.v1';
 
@@ -1719,6 +1851,7 @@ function renderAll(){
   renderDateBar();
   renderTmBar();
   rwRender();
+  rcRender();
   renderWeek();
   renderSummary();
   renderRoutines();
@@ -1768,11 +1901,13 @@ function rtmPost(state, cb){
 }
 async function rtmLoad(){
   rtmSig = null;
-  if(!baseEndpoint()) return;
+  if(!baseEndpoint()){ rcSigCtl = []; return; }
   const r = await api({ action:'backupGet', day:RTM_DAY });
   if(!(r.ok && r.data && r.data.ok !== false)) return;
   const data = (r.data && r.data.data) || {};
   const st = (data && data.state && typeof data.state === 'object') ? data.state : null;
+  /* v1.2.0 — 같은 신호 파일의 ctl 칸(원격 제어 명령)도 함께 기억한다 */
+  rcSigCtl = (st && st.ctl && Array.isArray(st.ctl.cmds)) ? st.ctl.cmds.filter(c => c && typeof c.id === 'string' && c.id) : [];
   if(!st || st.cleared || !st.targetDay) return;
   const day = String(st.targetDay);
   if(!/^\d{4}-\d{2}-\d{2}$/.test(day)) return;
@@ -1888,7 +2023,8 @@ async function rtmOpen(){
   rtmBusy = true; rtmSetMsg('', ''); renderTmBar();
   const payload = { targetDay: ui.sel, mode: r.mode, routines,
                     requestedAt: new Date().toISOString(), by: `routine-check ${APP_VERSION}` };
-  const sent = await rtmPost({ ...payload });
+  let cur = null; try{ cur = await rcSignalGet(); }catch(e){ cur = null; }
+  const sent = await rtmPost(Object.assign(rcKeep(cur), payload));
   await sleep(1800);
   await rtmLoad();
   rtmBusy = false;
@@ -1903,7 +2039,8 @@ async function rtmCancel(){
   const ko = rtmSig ? rtmPendingLabel() : '';
   if(!window.confirm(`${ko} 타임머신 열어 두기를 취소할까요?\n태블릿에 아직 안내가 떴다면 더 이상 뜨지 않아요.`)) return;
   rtmBusy = true; rtmSetMsg('', ''); renderTmBar();
-  await rtmPost({ cleared:true, clearedAt:new Date().toISOString(), wasTargetDay: rtmSig ? rtmSig.targetDay : '' });
+  let cur = null; try{ cur = await rcSignalGet(); }catch(e){ cur = null; }
+  await rtmPost(Object.assign(rcKeep(cur), { cleared:true, clearedAt:new Date().toISOString(), wasTargetDay: rtmSig ? rtmSig.targetDay : '' }));
   await sleep(1800);
   await rtmLoad();
   rtmBusy = false;
@@ -1946,6 +2083,7 @@ function renderTmBar(){
     btn.disabled = rtmBusy || !canOpen || !picked.length;
     if(!canOpen && !r.exists) $('tmDesc').textContent = '이 날은 기록이 없어 열 수 없어요';
   }
+  rcTabDesc();             /* v1.2.0 — ⏰ 시간·연장 / 📋 모드 탭에서는 그 탭의 설명을 보여 준다 */
 }
 $('tmBtn').addEventListener('click', () => { if(rtmSig) rtmCancel(); else rtmOpen(); });
 
@@ -2152,22 +2290,36 @@ async function rwLoadAck(){
     if(!(r.ok && r.data && r.data.ok !== false)) return;
     const data = r.data.data || {};
     const st = (data.state && typeof data.state === 'object') ? data.state : null;
-    if(!st || !Array.isArray(st.ack)) return;
-    const ids = st.ack.map(String);
+    if(!st) return;
+    const ids = Array.isArray(st.ack) ? st.ack.map(String) : [];
+    const ctlIds = Array.isArray(st.ctl) ? st.ctl.map(String) : [];       /* v1.2.0 — 원격 제어 명령 확인 */
     const at = String(st.at || data.savedAt || '');
     const totals = (st.totals && typeof st.totals === 'object') ? st.totals : null;
-    const same = at === rwAck.at && ids.join('|') === rwAck.ids.join('|');
+    const same = at === rwAck.at && ids.join('|') === rwAck.ids.join('|') && ctlIds.join('|') === rcAck.ids.join('|');
     rwAck = { at, ids, totals };
-    let marked = false;
-    const out = rwOutLoad();
-    out.forEach(c => { if(!c.ackedAt && ids.indexOf(String(c.id)) >= 0){ c.ackedAt = at || new Date().toISOString(); marked = true; } });
-    if(marked){
-      rwOutSave(out);
-      if(!rwPending().length) rwTimerStop();
-      rwFlash = null;            /* v1.1.0-r12 — 반영을 확인하면 '⏳ 보냈어요' 잠깐 띠를 거두고 바로 '✅ 반영했어요'를 보여 준다 */
-      rwRefreshToday();
+    rcAck = { at, ids: ctlIds };
+    let marked = false, rcMarked = false;
+    if(ids.length){
+      const out = rwOutLoad();
+      out.forEach(c => { if(!c.ackedAt && ids.indexOf(String(c.id)) >= 0){ c.ackedAt = at || new Date().toISOString(); marked = true; } });
+      if(marked){
+        rwOutSave(out);
+        if(!rwPending().length && !rcPending().length) rwTimerStop();
+        rwFlash = null;            /* v1.1.0-r12 — 반영을 확인하면 '⏳ 보냈어요' 잠깐 띠를 거두고 바로 '✅ 반영했어요'를 보여 준다 */
+        rwRefreshToday();
+      }
+    }
+    if(ctlIds.length){
+      const out2 = rcOutLoad();
+      out2.forEach(c => { if(!c.ackedAt && ctlIds.indexOf(String(c.id)) >= 0){ c.ackedAt = at || new Date().toISOString(); rcMarked = true; } });
+      if(rcMarked){
+        rcOutSave(out2);
+        if(!rwPending().length && !rcPending().length) rwTimerStop();
+        rcFlash = null;
+      }
     }
     if(!same || marked) rwRender();
+    if(!same || rcMarked) rcRender();
   } finally { rwAckBusy = false; }
 }
 /* 반영된 뒤 오늘 백업을 한 번 다시 받아 진행률도 함께 맞춘다 */
@@ -2182,7 +2334,7 @@ function rwTimerStart(){
   rwTimerUntil = Date.now() + RW_POLL_FOR_MS;
   if(rwTimer) return;
   rwTimer = setInterval(async () => {
-    if(!rwPending().length || Date.now() > rwTimerUntil){ rwTimerStop(); rwRender(); return; }
+    if((!rwPending().length && !rcPending().length) || Date.now() > rwTimerUntil){ rwTimerStop(); rwRender(); rcRender(); return; }
     try{ await rwLoadAck(); }catch(e){}
   }, RW_POLL_MS);
 }
@@ -2228,9 +2380,10 @@ async function rwSend(){
   try{
     const cmds = rwPending().map(c => ({ id:c.id, at:c.at, f:rwInt(c.f), s:rwInt(c.s), x:rwInt(c.x) }));
     cmds.push({ id:cmd.id, at:cmd.at, f:cmd.f, s:cmd.s, x:cmd.x });
-    const cur = await rwSignalState();
+    const cur = await rcSignalGet();
     const st = {};
-    if(cur) ['targetDay','mode','routines','requestedAt','by'].forEach(k => { if(cur[k] != null) st[k] = cur[k]; });
+    if(cur) ['targetDay','mode','routines','requestedAt','by'].forEach(k => { if(cur[k] != null && !cur.cleared) st[k] = cur[k]; });
+    if(cur && cur.ctl != null) st.ctl = cur.ctl;        /* v1.2.0 — 원격 제어 명령(ctl)은 지우지 않는다 */
     st.rw = { at: cmd.at, cmds };
     sent = await rtmPost(st);
   }catch(e){ sent = false; }
@@ -2258,8 +2411,297 @@ $('rwBar').addEventListener('click', e => {
   if(el.closest('#rwUndo')){ ui.rw = { f:0, s:0, x:0 }; rwFlash = null; rwRender(); }
 });
 document.addEventListener('visibilitychange', () => {
-  if(!document.hidden && rwPending().length){ try{ rwLoadAck(); }catch(e){} }
+  if(!document.hidden && (rwPending().length || rcPending().length)){ try{ rwLoadAck(); }catch(e){} }
 });
+
+
+/* =====================================================================
+   v1.2.0 — ⏰ 시간·연장 · 📋 모드 (2안 탭 전환형 원격 패널)
+   ---------------------------------------------------------------------
+   · 타임머신과 같은 신호 파일(2099-12-31)의 state.ctl 칸에 명령을 쌓는다.
+       ctl = { at, cmds:[ { id, ts, at, targetDate:'YYYY-MM-DD', kind, ... } ] }
+     - kind:'ext'   { routine:'morning'|'after'|'night', minutes:10|20|30 } — 오늘 그 루틴 마감 +N분
+     - kind:'clock' { hhmm:'16:00' } · hhmm:'' 이면 실제 시각으로 — 오늘만 이 시각 기준으로
+     - kind:'mode'  { mode:'school'|'afterschool'|'holiday'|'vacation' } — 오늘 모드 바꾸기
+   · 명령마다 고유 id · ts · targetDate(오늘) 가 있다 — 태블릿은 같은 id 를 한 번만 적용하고,
+     targetDate 가 오늘과 다르면 무시한다(날짜가 바뀌면 저절로 만료).
+   · 보낸 뒤 신호 파일의 ctl.cmds 와 확인 파일(2099-12-30)의 ctl 칸을 보고 ⏳ 보냈어요 → ✅ 반영했어요 로 바꾼다.
+   · tm 칸 · rw 칸은 읽어서 그대로 다시 쓴다 — 다른 신호를 지우지 않는다.
+   ===================================================================== */
+const RC_OUT_KEY = 'luka.routinecheck.rc.v1';
+const RC_EXT_CAP = 120;                  // 루틴 하나에 오늘 더할 수 있는 최대 분(태블릿과 같은 상한)
+const RC_KN = { morning:'아침', after:'오후', night:'잘 준비' };
+const RC_ORDER = ['morning', 'after', 'night'];
+let rcTab = 'time';                      // 'tm' | 'time' | 'mode' — 2안 기본 탭은 ⏰ 시간·연장
+let rcBusy = false;
+let rcFlash = null;                      // { tab, k, text, until }
+let rcSigCtl = [];                       // 신호 파일의 ctl.cmds
+let rcAck = { at:'', ids:[] };           // 확인 파일의 ctl (태블릿이 적용한 명령 id)
+
+const rcPad = n => String(n).padStart(2, '0');
+function rcFmtMin(m){ m = ((Math.round(m) % 1440) + 1440) % 1440; return rcPad(Math.floor(m / 60)) + ':' + rcPad(m % 60); }
+function rcNowMin(){ const d = new Date(); return d.getHours() * 60 + d.getMinutes() + d.getSeconds() / 60; }
+function rcParseWin(win){
+  const m = String(win || '').match(/^(\d{1,2}):(\d{2})\s*[–-]\s*(?:(\d{1,2}):(\d{2}))?/);
+  if(!m) return null;
+  const from = Number(m[1]) * 60 + Number(m[2]);
+  const to = (m[3] != null) ? Number(m[3]) * 60 + Number(m[4]) : 21 * 60;   // '16:00 –' 처럼 끝이 없으면 잘 준비 시작(21:00)까지
+  return { from, to };
+}
+function rcWindow(mode, key){
+  const M = MODES[mode] || MODES.school;
+  if(!M[key]) return null;
+  return rcParseWin(M[key].win);
+}
+/* 오늘 지금 시각 기준 — 지금 진행 중 → 없으면 다음 차례 → 없으면 마지막(잘 준비) */
+function rcActiveRoutine(mode, nowMin){
+  const keys = RC_ORDER.filter(k => rcWindow(mode, k));
+  if(!keys.length) return null;
+  const now = (nowMin == null) ? rcNowMin() : nowMin;
+  for(const k of keys){ const w = rcWindow(mode, k); if(now >= w.from && now < w.to) return { key:k, state:'now', win:w }; }
+  for(const k of keys){ const w = rcWindow(mode, k); if(now < w.from) return { key:k, state:'next', win:w }; }
+  const k = keys[keys.length - 1];
+  return { key:k, state:'past', win:rcWindow(mode, k) };
+}
+/* 이 기기에서 보낸 ctl 명령(보냄 대기 표시 · 확인되면 ackedAt) */
+function rcOutLoad(){
+  let cmds = [];
+  try{ const o = JSON.parse(localStorage.getItem(RC_OUT_KEY) || 'null'); if(o && Array.isArray(o.cmds)) cmds = o.cmds.filter(c => c && typeof c.id === 'string'); }catch(e){ cmds = []; }
+  const cut = Date.now() - 24 * 60 * 60 * 1000;
+  return cmds.filter(c => !(c.ackedAt && Date.parse(c.ackedAt) < cut)).slice(-30);
+}
+function rcOutSave(cmds){ try{ localStorage.setItem(RC_OUT_KEY, JSON.stringify({ cmds: cmds.slice(-30) })); }catch(e){} }
+function rcPending(){ return rcOutLoad().filter(c => !c.ackedAt); }
+/* 오늘 날짜의 ctl 명령 — 신호 파일에 들어 있는 것 + 이 기기에서 방금 보낸 것 */
+function rcTodayCmds(){
+  const today = todayKey();
+  const map = {};
+  (rcSigCtl || []).forEach(c => { if(c && c.id && c.targetDate === today) map[c.id] = c; });
+  rcOutLoad().forEach(c => { if(c && c.id && c.targetDate === today && !map[c.id]) map[c.id] = c; });
+  return Object.keys(map).map(id => map[id]).sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0));
+}
+function rcTodayExt(routine){
+  let m = 0;
+  rcTodayCmds().forEach(c => { if(c.kind === 'ext' && c.routine === routine) m += Math.max(0, Math.trunc(Number(c.minutes) || 0)); });
+  return Math.min(RC_EXT_CAP, m);
+}
+function rcTodayMode(recMode){
+  const list = rcTodayCmds().filter(c => c.kind === 'mode' && MODES[c.mode]);
+  return list.length ? list[list.length - 1].mode : (MODES[recMode] ? recMode : 'school');
+}
+function rcTodayClock(){
+  const list = rcTodayCmds().filter(c => c.kind === 'clock');
+  if(!list.length) return null;
+  const last = list[list.length - 1];
+  return last.hhmm ? String(last.hhmm) : null;
+}
+
+/* 신호 파일의 지금 state (지워진 상태도 그대로 돌려준다 — ctl 칸을 읽으려고) */
+async function rcSignalGet(){
+  if(!baseEndpoint()) return null;
+  const r = await api({ action:'backupGet', day:RTM_DAY });
+  if(!(r.ok && r.data && r.data.ok !== false)) return null;
+  const data = r.data.data || {};
+  return (data.state && typeof data.state === 'object') ? data.state : null;
+}
+/* 다른 신호(rw·ctl)를 지우지 않고 그대로 옮겨 담는다 */
+function rcKeep(cur){
+  const st = {};
+  if(cur && typeof cur === 'object'){
+    ['rw', 'ctl'].forEach(k => { if(cur[k] != null) st[k] = cur[k]; });
+  }
+  return st;
+}
+/* 신호 state 에 ctl 명령 하나를 더해 만든다 (tm·rw 칸은 그대로) */
+function rcMergeState(cur, cmd){
+  const st = {};
+  if(cur && typeof cur === 'object'){
+    ['targetDay','mode','routines','requestedAt','by','cleared','clearedAt','wasTargetDay','rw'].forEach(k => { if(cur[k] != null) st[k] = cur[k]; });
+  }
+  const prev = (cur && cur.ctl && Array.isArray(cur.ctl.cmds)) ? cur.ctl.cmds.filter(c => c && c.id) : [];
+  const cmds = prev.filter(c => c.id !== cmd.id);
+  cmds.push(cmd);
+  cmds.sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0));
+  st.ctl = { at: new Date().toISOString(), cmds: cmds.slice(-40) };
+  return st;
+}
+function rcSetTab(tab){
+  if(!/^(tm|time|mode)$/.test(String(tab || ''))) tab = 'time';
+  rcTab = tab;
+  const panel = $('rcPanel');
+  if(panel) panel.dataset.tab = tab;
+  document.querySelectorAll('#rcPanel .rcseg [data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab ? 'true' : 'false'));
+  renderTmBar();
+  rcRender();
+}
+/* 탭에 맞는 설명 한 줄 — 타임머신 대기 중 문구는 그대로 둔다 */
+function rcTabDesc(){
+  const d = $('tmDesc'); if(!d || rtmSig) return;
+  if(rcTab === 'time') d.textContent = '마감을 늘리거나 돌아가는 시각을 맞춰요';
+  else if(rcTab === 'mode') d.textContent = '오늘 루틴 모드를 바꿔요';
+}
+function rcFlashSet(tab, kind, text, ms){
+  const life = ms || 8000;
+  rcFlash = text ? { tab, k:kind || '', text, until: Date.now() + life } : null;
+  if(rcFlash){
+    if(rcFlashSet._t) clearTimeout(rcFlashSet._t);
+    rcFlashSet._t = setTimeout(() => { rcFlash = null; try{ rcRender(); }catch(e){} }, life);
+  }
+  rcRender();
+}
+function rcSetMsg(id, k, text){
+  const el = $(id); if(!el) return;
+  el.dataset.k = k || '';
+  el.textContent = text || '';
+}
+function rcTabMsg(tab){
+  if(rcFlash && rcFlash.tab === tab && Date.now() < rcFlash.until) return { k: rcFlash.k, text: rcFlash.text };
+  const mine = c => (tab === 'mode') ? c.kind === 'mode' : (c.kind === 'ext' || c.kind === 'clock');
+  const pend = rcPending().filter(mine);
+  if(pend.length){
+    const last = pend[pend.length - 1];
+    return { k:'pend', text:`⏳ 보냈어요 · 태블릿 루틴 앱이 켜지면 반영돼요 (${rwHm(last.at)})` };
+  }
+  const done = rcOutLoad().filter(c => c.ackedAt && mine(c)).slice(-1)[0];
+  if(done){
+    const t = Date.parse(done.ackedAt) || 0;
+    if(t && Date.now() - t < 10 * 60 * 1000) return { k:'ok', text:`✅ ${rwHm(done.ackedAt)} 반영했어요 · 태블릿에 적용됐어요` };
+  }
+  return { k:'', text:'' };
+}
+function rcRender(){
+  const panel = $('rcPanel'); if(!panel) return;
+  const connected = !!savedUrl && status === 'live';
+  const today = todayKey();
+  const isToday = ui.sel === today;
+  const rT = rec(today);
+  const mode = rcTodayMode(rT.mode);
+  const active = rcActiveRoutine(mode, rcNowMin());
+  const can = connected && isToday && !rcBusy;
+
+  const nowEl = $('rcNow');
+  if(nowEl){
+    if(!connected) nowEl.textContent = '연결하면 오늘 진행 중인 루틴의 마감을 늘릴 수 있어요';
+    else if(!isToday) nowEl.innerHTML = '오늘 날짜에서만 바꿀 수 있어요 — <b>오늘</b>을 눌러 주세요';
+    else if(active){
+      const rr = rT[active.key] || { done:0, total:0 };
+      const ext = rcTodayExt(active.key);
+      const base = active.win.to;
+      const lead = active.state === 'now' ? '지금' : (active.state === 'next' ? '다음' : '오늘');
+      const dl = ext > 0
+        ? `${rcFmtMin(base)} <span class="arr">→</span> <b id="rcDeadline">${rcFmtMin(base + ext)}</b>`
+        : `<b id="rcDeadline">${rcFmtMin(base)}</b>`;
+      nowEl.innerHTML = `${lead} <b>${RC_KN[active.key]}</b> 루틴 <b>${rr.done}/${rr.total}</b> · 마감 ${dl}`;
+      nowEl.title = ext > 0 ? `${RC_KN[active.key]} 마감을 오늘만 +${ext}분 늘렸어요` : '';
+    } else nowEl.textContent = '오늘은 늘릴 마감이 없어요';
+  }
+  panel.querySelectorAll('[data-ext]').forEach(b => { b.disabled = !can || !active; });
+  panel.querySelectorAll('[data-mode]').forEach(b => {
+    const on = b.dataset.mode === mode;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.disabled = !can;
+  });
+  const inp = $('rcTime'), apply = $('rcApply'), reset = $('rcClockReset'), hint = $('rcClockHint');
+  const clock = rcTodayClock();
+  if(inp) inp.disabled = !can;
+  if(apply) apply.disabled = !can;
+  if(reset){ reset.hidden = !clock; reset.disabled = !can || !clock; }
+  if(hint){
+    hint.textContent = !connected ? '연결하면 오늘만 이 시각 기준으로 돌릴 수 있어요'
+      : !isToday ? '오늘 날짜에서만 바꿀 수 있어요'
+      : clock ? `오늘은 ${clock} 기준으로 돌아가는 중 · 루틴 시작·마감도 이 시각 기준`
+      : '오늘만 · 루틴 시작·마감도 이 시각 기준 (예 16:00 / 21:20)';
+  }
+  const mt = rcTabMsg('time'); rcSetMsg('rcMsg', mt.k, mt.text);
+  const mm = rcTabMsg('mode'); rcSetMsg('rcMsgMode', mm.k, mm.text);
+}
+function rcNewId(){ return 'rc' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+async function rcSend(kind, extra){
+  if(rcBusy) return false;
+  const tab = kind === 'mode' ? 'mode' : 'time';
+  if(!savedUrl || status !== 'live'){ rcFlashSet(tab, 'err', '먼저 위의 ⚙️ 연결 설정에서 루틴 앱 드라이브에 연결해 주세요.', 12000); return false; }
+  if(ui.sel !== todayKey()){ rcFlashSet(tab, 'err', '오늘 날짜에서만 바꿀 수 있어요 — [오늘]을 눌러 주세요.', 12000); return false; }
+  const ts = Date.now();
+  const cmd = Object.assign({ id: rcNewId(), ts, at: new Date(ts).toISOString(), targetDate: todayKey(), kind }, extra || {});
+  rcBusy = true; rcFlash = null; rcRender();
+  let sent = false;
+  try{
+    const cur = await rcSignalGet();
+    sent = await rtmPost(rcMergeState(cur, cmd));
+  }catch(e){ sent = false; }
+  rcBusy = false;
+  if(!sent){
+    rcFlashSet(tab, 'err', '보내지 못했어요 — 드라이브 연결을 확인하고 다시 눌러 주세요.', 12000);
+    return false;
+  }
+  const out = rcOutLoad(); out.push(cmd); rcOutSave(out);
+  rcFlashSet(tab, 'pend', `⏳ 보냈어요 · 태블릿 루틴 앱이 켜지면 반영돼요 (${rwHm(cmd.at)})`, RW_POLL_MS * 2);
+  rwTimerStart();
+  rcVerify(cmd);
+  return true;
+}
+async function rcVerify(cmd){
+  await sleep(1800);
+  try{ await rwLoadAck(); }catch(e){}
+  if(rcAck.ids.indexOf(cmd.id) >= 0) return;
+  try{ await rtmLoad(); }catch(e){}
+  if((rcSigCtl || []).some(c => c.id === cmd.id)){ rcRender(); return; }
+  rcOutSave(rcOutLoad().filter(c => c.id !== cmd.id));
+  rcFlashSet(cmd.kind === 'mode' ? 'mode' : 'time', 'err', '보내지 못한 것 같아요 — 잠시 뒤 다시 눌러 주세요.', 12000);
+}
+function rcClickExt(min){
+  if(rcBusy) return;
+  const rT = rec(todayKey());
+  const active = rcActiveRoutine(rcTodayMode(rT.mode), rcNowMin());
+  if(!active){ rcFlashSet('time', 'err', '오늘은 늘릴 마감이 없어요.', 8000); return; }
+  const ext = rcTodayExt(active.key);
+  if(ext + min > RC_EXT_CAP){ rcFlashSet('time', 'err', `오늘 ${RC_KN[active.key]} 마감은 최대 +${RC_EXT_CAP}분까지 늘릴 수 있어요.`, 8000); return; }
+  rcSend('ext', { routine: active.key, minutes: min });
+}
+function rcClickMode(mode){
+  if(rcBusy || !MODES[mode]) return;
+  const rT = rec(todayKey());
+  if(rcTodayMode(rT.mode) === mode){ rcFlashSet('mode', '', '', 0); return; }
+  rcSend('mode', { mode });
+}
+function rcClickClock(reset){
+  if(rcBusy) return;
+  if(reset){ rcSend('clock', { hhmm: '' }); return; }
+  const inp = $('rcTime');
+  const v = String((inp && inp.value) || '').trim();
+  const m = v.match(/^([01]?\d|2[0-3]):([0-5]\d)$/);
+  if(!m){ rcFlashSet('time', 'err', 'HH:MM 형식으로 넣어 주세요 · 예 16:00', 8000); return; }
+  const hhmm = rcPad(Number(m[1])) + ':' + m[2];
+  if(inp) inp.value = hhmm;
+  if(rcTodayClock() === hhmm){ rcFlashSet('time', '', '', 0); return; }
+  rcSend('clock', { hhmm });
+}
+(function bindRcPanel(){
+  const panel = $('rcPanel'); if(!panel) return;
+  panel.addEventListener('click', e => {
+    const el = e.target; if(!el || !el.closest) return;
+    const tabB = el.closest('.rcseg [data-tab]');
+    if(tabB){ rcSetTab(tabB.dataset.tab); return; }
+    const extB = el.closest('[data-ext]');
+    if(extB){ if(!extB.disabled) rcClickExt(Number(extB.dataset.ext) || 10); return; }
+    const modeB = el.closest('[data-mode]');
+    if(modeB){ if(!modeB.disabled) rcClickMode(modeB.dataset.mode); return; }
+    if(el.closest('#rcApply')){ if(!$('rcApply').disabled) rcClickClock(false); return; }
+    if(el.closest('#rcClockReset')){ if(!$('rcClockReset').disabled) rcClickClock(true); return; }
+  });
+  const inp = $('rcTime');
+  if(inp){
+    inp.addEventListener('input', () => {
+      let v = inp.value.replace(/[^\d]/g, '').slice(0, 4);
+      if(v.length >= 3) v = v.slice(0, 2) + ':' + v.slice(2);
+      inp.value = v;
+    });
+    inp.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); if(!$('rcApply').disabled) rcClickClock(false); } });
+  }
+  rcSetTab('time');
+})();
+setInterval(() => { if(!document.hidden && !rcBusy){ try{ rcRender(); }catch(e){} } }, 30000);
 
 /* =====================================================================
    이벤트
@@ -2268,6 +2710,7 @@ function selectDay(day, lazy){
   if(!day) return;
   ui.sel = day;
   rtmSetMsg('', '');
+  rcFlash = null;
   ui.open = { morning:true, after:true, night:true };
   closeCal();
   renderAll();
@@ -2454,14 +2897,14 @@ async function pollSheet(){
     const miss = need.filter(d => fileFor(d) && !snaps[d]);
     status = 'live'; pollFails = 0; lastLoad = Date.now(); syncAt = hhmm(new Date());
     errMsg = miss.length ? `${miss.length}일 기록을 받지 못했어요` : '';
-    /* ⏳ 타임머신 신호 · 🎁 보상 확인(ack) — 바뀌었으면 다시 그린다 */
-    const tmBefore = JSON.stringify(rtmSig);
+    /* ⏳ 타임머신 신호 · ⏰ 원격 제어(ctl) · 🎁 보상 확인(ack) — 바뀌었으면 다시 그린다 */
+    const tmBefore = JSON.stringify(rtmSig) + '|' + JSON.stringify(rcSigCtl);
     try{ await rtmLoad(); }catch(e){}
-    if(tmBefore !== JSON.stringify(rtmSig)) changed = true;
-    if(rwPending().length){
-      const ackBefore = rwAck.at + '|' + rwAck.ids.join(',');
+    if(tmBefore !== JSON.stringify(rtmSig) + '|' + JSON.stringify(rcSigCtl)) changed = true;
+    if(rwPending().length || rcPending().length){
+      const ackBefore = rwAck.at + '|' + rwAck.ids.join(',') + '|' + rcAck.ids.join(',');
       try{ await rwLoadAck(); }catch(e){}
-      if(ackBefore !== rwAck.at + '|' + rwAck.ids.join(',')) changed = true;
+      if(ackBefore !== rwAck.at + '|' + rwAck.ids.join(',') + '|' + rcAck.ids.join(',')) changed = true;
     }
     if(changed || wasErr || miss.length) renderAll();
     else renderSync();
@@ -2508,7 +2951,7 @@ if(savedUrl){
 renderAll();
 /* 🎁 보상 — 지난번에 보낸 것중 확인 못 한 것이 남아 있으면 이어서 본다 (20분까지 조용히) */
 rwLoadAck();
-if(rwPending().length) rwTimerStart();
+if(rwPending().length || rcPending().length) rwTimerStart();
 </script>
 </body>
 </html>
