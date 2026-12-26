@@ -613,7 +613,7 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
 }
 
 /* =====================================================================
-   v1.2.0 — 2안 · 탭 전환형 원격 패널 (⏳ 타임머신 | ⏰ 시간·연장 | 📋 모드)
+   v1.2.0 — 2안 · 탭 전환형 원격 패널 (⏳ 타임머신 | ⏰ 시간·연장 | 📋 모드 | 🔓 앱 잠금)
    기존 팔레트(--cream/--line/--navy/--sage)와 tmchip·btn 스타일을 그대로 쓴다.
    ===================================================================== */
 .rcpanel{margin-top:8px;border:1px solid #E9DFC9;border-radius:12px;background:#F8F4EA;overflow:hidden}
@@ -666,7 +666,15 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
 .rcseg button[aria-selected="true"]:hover{color:#fff}
 .rc2 .rcbody{display:none}
 .rc2[data-tab="time"] .rcbody[data-tab="time"],
-.rc2[data-tab="mode"] .rcbody[data-tab="mode"]{display:block}
+.rc2[data-tab="mode"] .rcbody[data-tab="mode"],
+.rc2[data-tab="unlock"] .rcbody[data-tab="unlock"]{display:block}
+/* v1.2.1 — 🔓 앱 잠금: 세 앱 열기 버튼(누르면 바로 전송 · 확인되면 ✅) */
+.rcunlock{gap:6px;flex:0 1 auto;min-width:0;flex-wrap:wrap}
+.rcunlock .tmchip{height:27px;padding:0 11px;font-size:12px;background:#FDF6E4;border-color:#E0CEA2;color:#7C5E1E}
+.rcunlock .tmchip:hover{background:#FAEFD3;border-color:#DCCBA4}
+.rcunlock .tmchip:active{transform:translateY(1px)}
+.rcunlock .tmchip:disabled{opacity:.45;cursor:default}
+.rcunlock .tmchip:disabled:hover{background:#FDF6E4;border-color:#E0CEA2}
 .rc2:not([data-tab="tm"]) #tmPick{display:none}
 .rc2:not([data-tab="tm"]) .tmbar:not([data-s="pending"]) .tmb{display:none}
 .rc2 .tmchip:disabled{opacity:.5;cursor:default}
@@ -706,7 +714,7 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
         </svg>
       </span>
       <div class="btext">
-        <b>루틴 확인 <span class="ver" id="verChip">v1.2.0</span><span class="demo" id="demoChip" hidden>예시</span></b>
+        <b>루틴 확인 <span class="ver" id="verChip">v1.2.1</span><span class="demo" id="demoChip" hidden>예시</span></b>
         <span id="brandSub">LUKA의 하루를 한눈에 · 부모용 확인</span>
       </div>
     </div>
@@ -751,6 +759,7 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
           <button type="button" role="tab" data-tab="tm" aria-selected="false">⏳ 타임머신</button>
           <button type="button" role="tab" data-tab="time" aria-selected="true">⏰ 시간·연장</button>
           <button type="button" role="tab" data-tab="mode" aria-selected="false">📋 모드</button>
+          <button type="button" role="tab" data-tab="unlock" aria-selected="false">🔓 앱 잠금</button>
         </span>
         <span class="tmsg" id="tmMsg" role="status" aria-live="polite"></span>
       </div>
@@ -789,6 +798,20 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
           </span>
           <span class="rchint">오늘 하루만 이 모드로 루틴을 보여 줘요</span>
           <span class="rcmsg" id="rcMsgMode" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+      <!-- v1.2.1 — 🔓 앱 잠금: 아이 태블릿의 세 앱(두뇌게임·트랜스포머·오늘의 경기장) 부모 잠금을 원격으로 열어 준다 -->
+      <div class="rcrows rcbody" data-tab="unlock">
+        <div class="rcrow">
+          <span class="rcl">앱 잠금 열기</span>
+          <span class="rcg">
+            <span class="rcgrp rcunlock" role="group" aria-label="아이 앱 잠금 열기">
+              <button type="button" class="tmchip" data-unlock="brain_unlock">🧠 두뇌게임 열기</button>
+              <button type="button" class="tmchip" data-unlock="transformers_unlock">🤖 트랜스포머 열기</button>
+              <button type="button" class="tmchip" data-unlock="sports_unlock">⚽ 오늘의 경기장 열기</button>
+            </span>
+          </span>
+          <span class="rcmsg" id="rcMsgUnlock" role="status" aria-live="polite"></span>
         </div>
       </div>
     </div>
@@ -861,7 +884,7 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
   <div class="lower" id="lower"></div>
 
   <footer class="foot">
-    <span class="l"><i aria-hidden="true"></i>routine-check <b id="verFoot">v1.2.0</b> · 루틴 앱 드라이브 백업 · 루틴·공부 기록은 읽기만 · 타임머신·시간·모드·보상 신호만 보내요</span>
+    <span class="l"><i aria-hidden="true"></i>routine-check <b id="verFoot">v1.2.1</b> · 루틴 앱 드라이브 백업 · 루틴·공부 기록은 읽기만 · 타임머신·시간·모드·앱 잠금·보상 신호만 보내요</span>
     <span class="r" id="footRight"></span>
   </footer>
 
@@ -935,6 +958,10 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
      그 id 를 보면 [반영됨] 으로 바꾸고, 보유 수도 그 값으로 맞춥니다(6초마다 조용히 확인 · 20분까지).
 
    v1.1.0-r12 — ⚡ 수신 10초 동기화 + 화면 복귀 즉시 확인 (2026-12-22 · 화면 버전 v1.1.0 유지)
+   v1.2.1 — 🔓 앱 잠금 탭: 아이 태블릿의 두뇌게임 · 트랜스포머 · 오늘의 경기장 부모 잠금을 원격으로 열어 준다 (2026-12-26)
+     · state.ctl.cmds 에 kind 'brain_unlock' | 'transformers_unlock' | 'sports_unlock' (id · ts · at · targetDate 오늘) 을 보낸다.
+     · 각 앱이 적용하면 확인 파일(2099-12-30)의 ctl 배열에 그 id 가 들어오고, 이 앱은 ⏳ 보냈어요 → ✅ HH:MM 반영했어요 로 바꾼다.
+     · 오늘 날짜의 잠금만 열 수 있다(선택한 날짜와 상관없이 오늘 targetDate 로 보냄). sw 캐시 routine-check-v1.2.1-r1
    v1.2.0 — ⏰ 시간·연장 · 📋 모드: 2안 탭 전환형 원격 패널 (2026-12-26)
      · #tmBar 를 세그먼트 탭(⏳ 타임머신 | ⏰ 시간·연장 | 📋 모드) 구조로 바꿈 — 타임머신 기능·문구 그대로.
      · 신호 파일(2099-12-31)의 state.ctl 에 명령을 쌓는다 — 마감 연장(ext) · 돌아가는 시각(clock) · 오늘 모드(mode).
@@ -949,7 +976,7 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
    ===================================================================== */
 'use strict';
 
-const APP_VERSION = 'v1.2.0';
+const APP_VERSION = 'v1.2.1';
 const URL_KEY = 'routineCheck.url.v1';
 const SECRET_KEY = 'routineCheck.key.v1';
 
@@ -2104,7 +2131,7 @@ const RW_ACK_DAY = '2099-12-30';
 const RW_OUT_KEY = 'luka.routinecheck.rw.v1';
 const RW_FRUIT_MAX = 999;
 const RW_BOOST_MAX = 8;
-const RW_POLL_MS = 6000;
+const RW_POLL_MS = 5000;               // v1.2.1 — 확인 파일(ack) 자동 확인 5초 폴링(새로고침 없이 ⏳ → ✅)
 const RW_POLL_FOR_MS = 20 * 60 * 1000;
 const RW_DRAFT_X_MAX = 24;             // 한 번에 보내는 강화 XP 칸 상한
 let rwBusy = false;
@@ -2432,7 +2459,7 @@ const RC_OUT_KEY = 'luka.routinecheck.rc.v1';
 const RC_EXT_CAP = 120;                  // 루틴 하나에 오늘 더할 수 있는 최대 분(태블릿과 같은 상한)
 const RC_KN = { morning:'아침', after:'오후', night:'잘 준비' };
 const RC_ORDER = ['morning', 'after', 'night'];
-let rcTab = 'time';                      // 'tm' | 'time' | 'mode' — 2안 기본 탭은 ⏰ 시간·연장
+let rcTab = 'time';                      // 'tm' | 'time' | 'mode' | 'unlock' — 2안 기본 탭은 ⏰ 시간·연장
 let rcBusy = false;
 let rcFlash = null;                      // { tab, k, text, until }
 let rcSigCtl = [];                       // 신호 파일의 ctl.cmds
@@ -2526,7 +2553,7 @@ function rcMergeState(cur, cmd){
   return st;
 }
 function rcSetTab(tab){
-  if(!/^(tm|time|mode)$/.test(String(tab || ''))) tab = 'time';
+  if(!/^(tm|time|mode|unlock)$/.test(String(tab || ''))) tab = 'time';
   rcTab = tab;
   const panel = $('rcPanel');
   if(panel) panel.dataset.tab = tab;
@@ -2539,6 +2566,7 @@ function rcTabDesc(){
   const d = $('tmDesc'); if(!d || rtmSig) return;
   if(rcTab === 'time') d.textContent = '마감을 늘리거나 돌아가는 시각을 맞춰요';
   else if(rcTab === 'mode') d.textContent = '오늘 루틴 모드를 바꿔요';
+  else if(rcTab === 'unlock') d.textContent = '아이 태블릿 앱의 부모 잠금을 지금 열어 줘요';
 }
 function rcFlashSet(tab, kind, text, ms){
   const life = ms || 8000;
@@ -2556,7 +2584,9 @@ function rcSetMsg(id, k, text){
 }
 function rcTabMsg(tab){
   if(rcFlash && rcFlash.tab === tab && Date.now() < rcFlash.until) return { k: rcFlash.k, text: rcFlash.text };
-  const mine = c => (tab === 'mode') ? c.kind === 'mode' : (c.kind === 'ext' || c.kind === 'clock');
+  const mine = c => (tab === 'mode') ? c.kind === 'mode'
+                    : (tab === 'unlock') ? !!RC_UNLOCK_KINDS[c.kind]
+                    : (c.kind === 'ext' || c.kind === 'clock');
   const pend = rcPending().filter(mine);
   if(pend.length){
     const last = pend[pend.length - 1];
@@ -2613,13 +2643,19 @@ function rcRender(){
       : clock ? `오늘은 ${clock} 기준으로 돌아가는 중 · 루틴 시작·마감도 이 시각 기준`
       : '오늘만 · 루틴 시작·마감도 이 시각 기준 (예 16:00 / 21:20)';
   }
+  const canUnlock = connected && !rcBusy;
+  panel.querySelectorAll('[data-unlock]').forEach(b => { b.disabled = !canUnlock; });
   const mt = rcTabMsg('time'); rcSetMsg('rcMsg', mt.k, mt.text);
   const mm = rcTabMsg('mode'); rcSetMsg('rcMsgMode', mm.k, mm.text);
+  const mu = rcTabMsg('unlock'); rcSetMsg('rcMsgUnlock', mu.k, mu.text);
 }
 function rcNewId(){ return 'rc' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+/* v1.2.1 — 🔓 앱 잠금 원격 해제: 두뇌게임 · 트랜스포머 · 오늘의 경기장 */
+const RC_UNLOCK_KINDS = { brain_unlock:1, transformers_unlock:1, sports_unlock:1 };
+function rcCmdTab(kind){ return kind === 'mode' ? 'mode' : (RC_UNLOCK_KINDS[kind] ? 'unlock' : 'time'); }
 async function rcSend(kind, extra){
   if(rcBusy) return false;
-  const tab = kind === 'mode' ? 'mode' : 'time';
+  const tab = rcCmdTab(kind);
   if(!savedUrl || status !== 'live'){ rcFlashSet(tab, 'err', '먼저 위의 ⚙️ 연결 설정에서 루틴 앱 드라이브에 연결해 주세요.', 12000); return false; }
   if(ui.sel !== todayKey()){ rcFlashSet(tab, 'err', '오늘 날짜에서만 바꿀 수 있어요 — [오늘]을 눌러 주세요.', 12000); return false; }
   const ts = Date.now();
@@ -2648,7 +2684,33 @@ async function rcVerify(cmd){
   try{ await rtmLoad(); }catch(e){}
   if((rcSigCtl || []).some(c => c.id === cmd.id)){ rcRender(); return; }
   rcOutSave(rcOutLoad().filter(c => c.id !== cmd.id));
-  rcFlashSet(cmd.kind === 'mode' ? 'mode' : 'time', 'err', '보내지 못한 것 같아요 — 잠시 뒤 다시 눌러 주세요.', 12000);
+  rcFlashSet(rcCmdTab(cmd.kind), 'err', '보내지 못한 것 같아요 — 잠시 뒤 다시 눌러 주세요.', 12000);
+}
+/* v1.2.1 — 🔓 앱 잠금 열기: 보고 있는 날짜와 상관없이 **오늘** targetDate 로 보낸다(아이 잠금은 오늘 것만 풀 수 있다) */
+async function rcSendUnlock(kind){
+  if(rcBusy || !RC_UNLOCK_KINDS[kind]) return;
+  if(!savedUrl || status !== 'live'){ rcFlashSet('unlock', 'err', '먼저 위의 ⚙️ 연결 설정에서 루틴 앱 드라이브에 연결해 주세요.', 12000); return; }
+  const ts = Date.now();
+  const cmd = { id: rcNewId(), ts, at: new Date(ts).toISOString(), targetDate: todayKey(), kind };
+  rcBusy = true; rcFlash = null; rcRender();
+  let sent = false;
+  try{
+    const cur = await rcSignalGet();
+    sent = await rtmPost(rcMergeState(cur, cmd));
+  }catch(e){ sent = false; }
+  rcBusy = false;
+  if(!sent){
+    rcFlashSet('unlock', 'err', '보내지 못했어요 — 드라이브 연결을 확인하고 다시 눌러 주세요.', 12000);
+    return;
+  }
+  const out = rcOutLoad(); out.push(cmd); rcOutSave(out);
+  rcFlashSet('unlock', 'pend', `⏳ 보냈어요 · 아이 태블릿이 켜지면 반영돼요 (${rwHm(cmd.at)})`, RW_POLL_MS * 2);
+  rwTimerStart();
+  rcVerify(cmd);
+}
+function rcClickUnlock(kind){
+  if(rcBusy || !RC_UNLOCK_KINDS[kind]) return;
+  rcSendUnlock(kind);
 }
 function rcClickExt(min){
   if(rcBusy) return;
@@ -2687,6 +2749,8 @@ function rcClickClock(reset){
     if(extB){ if(!extB.disabled) rcClickExt(Number(extB.dataset.ext) || 10); return; }
     const modeB = el.closest('[data-mode]');
     if(modeB){ if(!modeB.disabled) rcClickMode(modeB.dataset.mode); return; }
+    const unlockB = el.closest('[data-unlock]');
+    if(unlockB){ if(!unlockB.disabled) rcClickUnlock(unlockB.dataset.unlock); return; }
     if(el.closest('#rcApply')){ if(!$('rcApply').disabled) rcClickClock(false); return; }
     if(el.closest('#rcClockReset')){ if(!$('rcClockReset').disabled) rcClickClock(true); return; }
   });
@@ -2952,6 +3016,9 @@ renderAll();
 /* 🎁 보상 — 지난번에 보낸 것중 확인 못 한 것이 남아 있으면 이어서 본다 (20분까지 조용히) */
 rwLoadAck();
 if(rwPending().length || rcPending().length) rwTimerStart();
+/* v1.2.1 — 화면으로 돌아오거나 연결이 돌아오면 5초를 기다리지 않고 바로 확인 파일(ack)을 다시 본다 */
+document.addEventListener('visibilitychange', () => { if(!document.hidden && (rwPending().length || rcPending().length)){ try{ rwLoadAck(); }catch(e){} } });
+window.addEventListener('online', () => { if(rwPending().length || rcPending().length){ try{ rwLoadAck(); }catch(e){} } });
 </script>
 </body>
 </html>
