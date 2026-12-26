@@ -683,11 +683,14 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
 @media (max-width:900px){
   .rcright{margin-left:0}
   .rcsep{display:none}
+  /* v1.2.1-r2 — 탭 줄(.rcseg)은 제목 바로 아래 고정: #tmPick(order 3)·.tmb(order 4)보다 먼저(order 2), 안내줄(.tmsg)은 맨 아래(order 5) */
+  .tmbar .rcseg{order:2;margin-left:0}
+  .tmbar .tmsg{order:5}
 }
 @media (max-width:560px){
   .rcpanel{margin-top:8px}
   .rcpanel .tmbar{padding:7px 10px;gap:6px}
-  .rcseg{order:6;width:100%;margin-left:0;margin-top:3px}
+  .rcseg{order:2;width:100%;margin-left:0;margin-top:3px}
   .rcseg button{flex:1 1 0;justify-content:center;padding:0 6px;height:27px}
   .rcrow{padding:6px 10px;gap:6px}
   .rcl{flex:0 0 100%;width:auto}
@@ -962,6 +965,9 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
      · state.ctl.cmds 에 kind 'brain_unlock' | 'transformers_unlock' | 'sports_unlock' (id · ts · at · targetDate 오늘) 을 보낸다.
      · 각 앱이 적용하면 확인 파일(2099-12-30)의 ctl 배열에 그 id 가 들어오고, 이 앱은 ⏳ 보냈어요 → ✅ HH:MM 반영했어요 로 바꾼다.
      · 오늘 날짜의 잠금만 열 수 있다(선택한 날짜와 상관없이 오늘 targetDate 로 보냄). sw 캐시 routine-check-v1.2.1-r1
+   v1.2.1-r2 — ⏳ 탭 줄 위치 고정 수정 (2026-12-26 · 화면 판 v1.2.1 그대로 · sw 캐시 routine-check-v1.2.1-r2)
+     · 좁은 화면(≤900px)에서 ⏳ 타임머신 탭을 누르면 탭 줄(.rcseg)이 열 루틴 고르기·열어주기 줄 아래로 밀리던 것 수정
+       — .rcseg order 6 → 2(제목 바로 아래 고정), 안내줄(.tmsg) order 5.
    v1.2.0 — ⏰ 시간·연장 · 📋 모드: 2안 탭 전환형 원격 패널 (2026-12-26)
      · #tmBar 를 세그먼트 탭(⏳ 타임머신 | ⏰ 시간·연장 | 📋 모드) 구조로 바꿈 — 타임머신 기능·문구 그대로.
      · 신호 파일(2099-12-31)의 state.ctl 에 명령을 쌓는다 — 마감 연장(ext) · 돌아가는 시각(clock) · 오늘 모드(mode).
