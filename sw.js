@@ -16,9 +16,11 @@
      화면 판 v1.2.0 → v1.2.1 */
 /* v1.2.1-r2 — ⏳ 2026-12-26 — 원격 패널 탭 줄(.rcseg)을 제목 바로 아래 고정: 좁은 화면에서 ⏳ 타임머신 탭을 누르면
      열 루틴 고르기·열어주기 줄보다 아래(order 6)로 밀리던 것 수정(.rcseg order 2 · .tmsg order 5). 화면 판 v1.2.1 그대로, 캐시만 올림 */
+/* v1.2.1-r3 — 🔒 2026-12-27 — 🔓 앱 잠금 탭에 잠금 방향 추가: 두뇌게임 · 트랜스포머 · 오늘의 경기장을 앱마다 [🔒 잠금] · [🔓 열기] 한 쌍으로.
+     ctl 명령 6종(brain_lock·brain_unlock·transformers_lock·transformers_unlock·sports_lock·sports_unlock) · 보낸 버튼 ⏳ → 확인되면 ✅. 화면 판 v1.2.1 그대로, 캐시만 올림 */
 /* v1.2.0-r1 — ⏰ 2026-12-26 — 2안 탭 전환형 원격 패널: ⏳ 타임머신 | ⏰ 시간·연장(마감 +10/20/30분 · 돌아가는 시각) | 📋 모드(등교/방과후/공휴일/방학).
      신호 파일(2099-12-31)의 state.ctl 로 명령을 보내고 확인 파일(2099-12-30)의 ctl 칸으로 [반영됨]을 본다. 화면 판 v1.1.0 → v1.2.0 */
-const CACHE = 'routine-check-v1.2.1-r2';
+const CACHE = 'routine-check-v1.2.1-r3';
 const ASSETS = [
   './',
   './index.html',

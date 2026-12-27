@@ -668,13 +668,28 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
 .rc2[data-tab="time"] .rcbody[data-tab="time"],
 .rc2[data-tab="mode"] .rcbody[data-tab="mode"],
 .rc2[data-tab="unlock"] .rcbody[data-tab="unlock"]{display:block}
-/* v1.2.1 — 🔓 앱 잠금: 세 앱 열기 버튼(누르면 바로 전송 · 확인되면 ✅) */
-.rcunlock{gap:6px;flex:0 1 auto;min-width:0;flex-wrap:wrap}
-.rcunlock .tmchip{height:27px;padding:0 11px;font-size:12px;background:#FDF6E4;border-color:#E0CEA2;color:#7C5E1E}
-.rcunlock .tmchip:hover{background:#FAEFD3;border-color:#DCCBA4}
-.rcunlock .tmchip:active{transform:translateY(1px)}
-.rcunlock .tmchip:disabled{opacity:.45;cursor:default}
-.rcunlock .tmchip:disabled:hover{background:#FDF6E4;border-color:#E0CEA2}
+/* v1.2.1-r3 — 🔓 앱 잠금: 앱마다 한 줄에 이름 + [🔒 잠금] · [🔓 열기] 한 쌍 · 누르면 ⏳ → 확인되면 버튼에 ✅ */
+.rclockrow{gap:8px}
+.rclockname{flex:0 0 110px;min-width:0;display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;letter-spacing:-.01em;color:var(--ink);white-space:nowrap;line-height:1.3}
+.rclockbtns{display:inline-flex;align-items:center;gap:6px;flex:none}
+.rclockbtn{height:27px;min-width:80px;padding:0 10px;border-radius:8px;border:1px solid #E4D9C0;background:#fff;color:var(--ink2);
+  font-size:12px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:center;gap:3px;font-variant-numeric:tabular-nums;
+  transition:background .12s,border-color .12s,color .12s}
+.rclock-lock{background:var(--rose-bg);border-color:#E6C9BD;color:#8C4A38}
+.rclock-lock:hover{background:#F3DDD5;border-color:#DCB9AA}
+.rclock-open{background:var(--sage-bg);border-color:var(--sage-line);color:#2F5D45}
+.rclock-open:hover{background:#DFEADC;border-color:#BCD3C0}
+.rclockbtn:active:not(:disabled){transform:translateY(1px)}
+.rclockbtn:disabled{opacity:.45;cursor:default}
+.rclockbtn:disabled:hover{background:#fff}
+.rclock-lock:disabled:hover{background:var(--rose-bg)}
+.rclock-open:disabled:hover{background:var(--sage-bg)}
+.rclockbtn[data-st="pend"]{border-style:dashed}
+.rclk-t{display:inline-block}
+.rclk-m{display:inline-block;width:11px;flex:none;font-size:11px;line-height:1;text-align:center;color:inherit}
+.rclockmsgrow{min-height:0;padding:5px 11px}
+.rclockmsgrow .rcmsg{margin-left:0;text-align:left;white-space:normal}
 .rc2:not([data-tab="tm"]) #tmPick{display:none}
 .rc2:not([data-tab="tm"]) .tmbar:not([data-s="pending"]) .tmb{display:none}
 .rc2 .tmchip:disabled{opacity:.5;cursor:default}
@@ -803,17 +818,30 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
           <span class="rcmsg" id="rcMsgMode" role="status" aria-live="polite"></span>
         </div>
       </div>
-      <!-- v1.2.1 — 🔓 앱 잠금: 아이 태블릿의 세 앱(두뇌게임·트랜스포머·오늘의 경기장) 부모 잠금을 원격으로 열어 준다 -->
+      <!-- v1.2.1-r3 — 🔓 앱 잠금: 아이 태블릿의 세 앱(두뇌게임·트랜스포머·오늘의 경기장)을 앱마다 🔒 잠금 · 🔓 열기 한 쌍으로 -->
       <div class="rcrows rcbody" data-tab="unlock">
-        <div class="rcrow">
-          <span class="rcl">앱 잠금 열기</span>
-          <span class="rcg">
-            <span class="rcgrp rcunlock" role="group" aria-label="아이 앱 잠금 열기">
-              <button type="button" class="tmchip" data-unlock="brain_unlock">🧠 두뇌게임 열기</button>
-              <button type="button" class="tmchip" data-unlock="transformers_unlock">🤖 트랜스포머 열기</button>
-              <button type="button" class="tmchip" data-unlock="sports_unlock">⚽ 오늘의 경기장 열기</button>
-            </span>
+        <div class="rcrow rclockrow">
+          <span class="rclockname">🧠 두뇌게임</span>
+          <span class="rclockbtns" role="group" aria-label="두뇌게임 잠금·열기">
+            <button type="button" class="rclockbtn rclock-lock" data-unlock="brain_lock"><span class="rclk-t">🔒 잠금</span><span class="rclk-m" aria-hidden="true"></span></button>
+            <button type="button" class="rclockbtn rclock-open" data-unlock="brain_unlock"><span class="rclk-t">🔓 열기</span><span class="rclk-m" aria-hidden="true"></span></button>
           </span>
+        </div>
+        <div class="rcrow rclockrow">
+          <span class="rclockname">🤖 트랜스포머</span>
+          <span class="rclockbtns" role="group" aria-label="트랜스포머 잠금·열기">
+            <button type="button" class="rclockbtn rclock-lock" data-unlock="transformers_lock"><span class="rclk-t">🔒 잠금</span><span class="rclk-m" aria-hidden="true"></span></button>
+            <button type="button" class="rclockbtn rclock-open" data-unlock="transformers_unlock"><span class="rclk-t">🔓 열기</span><span class="rclk-m" aria-hidden="true"></span></button>
+          </span>
+        </div>
+        <div class="rcrow rclockrow">
+          <span class="rclockname">⚽ 오늘의 경기장</span>
+          <span class="rclockbtns" role="group" aria-label="오늘의 경기장 잠금·열기">
+            <button type="button" class="rclockbtn rclock-lock" data-unlock="sports_lock"><span class="rclk-t">🔒 잠금</span><span class="rclk-m" aria-hidden="true"></span></button>
+            <button type="button" class="rclockbtn rclock-open" data-unlock="sports_unlock"><span class="rclk-t">🔓 열기</span><span class="rclk-m" aria-hidden="true"></span></button>
+          </span>
+        </div>
+        <div class="rcrow rclockmsgrow" id="rcMsgUnlockRow" hidden>
           <span class="rcmsg" id="rcMsgUnlock" role="status" aria-live="polite"></span>
         </div>
       </div>
@@ -968,6 +996,10 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
    v1.2.1-r2 — ⏳ 탭 줄 위치 고정 수정 (2026-12-26 · 화면 판 v1.2.1 그대로 · sw 캐시 routine-check-v1.2.1-r2)
      · 좁은 화면(≤900px)에서 ⏳ 타임머신 탭을 누르면 탭 줄(.rcseg)이 열 루틴 고르기·열어주기 줄 아래로 밀리던 것 수정
        — .rcseg order 6 → 2(제목 바로 아래 고정), 안내줄(.tmsg) order 5.
+   v1.2.1-r3 — 🔓 앱 잠금 탭에 잠금 방향 추가 (2026-12-27 · 화면 판 v1.2.1 그대로 · sw 캐시 routine-check-v1.2.1-r3)
+     · 두뇌게임 · 트랜스포머 · 오늘의 경기장을 앱마다 한 줄씩 [🔒 잠금] · [🔓 열기] 한 쌍으로 배치.
+       state.ctl.cmds 에 kind 'brain_lock' | 'brain_unlock' | 'transformers_lock' | 'transformers_unlock' | 'sports_lock' | 'sports_unlock'.
+     · 보낸 버튼에는 ⏳, 아이 앱이 확인 파일(2099-12-30)에 그 id 를 적으면 그 버튼에 ✅ 가 뜬다(10분 동안).
    v1.2.0 — ⏰ 시간·연장 · 📋 모드: 2안 탭 전환형 원격 패널 (2026-12-26)
      · #tmBar 를 세그먼트 탭(⏳ 타임머신 | ⏰ 시간·연장 | 📋 모드) 구조로 바꿈 — 타임머신 기능·문구 그대로.
      · 신호 파일(2099-12-31)의 state.ctl 에 명령을 쌓는다 — 마감 연장(ext) · 돌아가는 시각(clock) · 오늘 모드(mode).
@@ -2572,7 +2604,7 @@ function rcTabDesc(){
   const d = $('tmDesc'); if(!d || rtmSig) return;
   if(rcTab === 'time') d.textContent = '마감을 늘리거나 돌아가는 시각을 맞춰요';
   else if(rcTab === 'mode') d.textContent = '오늘 루틴 모드를 바꿔요';
-  else if(rcTab === 'unlock') d.textContent = '아이 태블릿 앱의 부모 잠금을 지금 열어 줘요';
+  else if(rcTab === 'unlock') d.textContent = '아이 태블릿 앱의 부모 잠금을 지금 잠그거나 열어 줘요';
 }
 function rcFlashSet(tab, kind, text, ms){
   const life = ms || 8000;
@@ -2596,7 +2628,8 @@ function rcTabMsg(tab){
   const pend = rcPending().filter(mine);
   if(pend.length){
     const last = pend[pend.length - 1];
-    return { k:'pend', text:`⏳ 보냈어요 · 태블릿 루틴 앱이 켜지면 반영돼요 (${rwHm(last.at)})` };
+    const who = (tab === 'unlock') ? '아이 태블릿 앱' : '태블릿 루틴 앱';
+    return { k:'pend', text:`⏳ 보냈어요 · ${who}이 켜지면 반영돼요 (${rwHm(last.at)})` };
   }
   const done = rcOutLoad().filter(c => c.ackedAt && mine(c)).slice(-1)[0];
   if(done){
@@ -2650,14 +2683,35 @@ function rcRender(){
       : '오늘만 · 루틴 시작·마감도 이 시각 기준 (예 16:00 / 21:20)';
   }
   const canUnlock = connected && !rcBusy;
-  panel.querySelectorAll('[data-unlock]').forEach(b => { b.disabled = !canUnlock; });
+  panel.querySelectorAll('[data-unlock]').forEach(b => {
+    b.disabled = !canUnlock;
+    const st = rcKindState(b.dataset.unlock);
+    b.dataset.st = st.st;
+    const mk = b.querySelector('.rclk-m');
+    if(mk) mk.textContent = st.mark;
+  });
   const mt = rcTabMsg('time'); rcSetMsg('rcMsg', mt.k, mt.text);
   const mm = rcTabMsg('mode'); rcSetMsg('rcMsgMode', mm.k, mm.text);
   const mu = rcTabMsg('unlock'); rcSetMsg('rcMsgUnlock', mu.k, mu.text);
+  const muRow = $('rcMsgUnlockRow'); if(muRow) muRow.hidden = !mu.text;
 }
 function rcNewId(){ return 'rc' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
-/* v1.2.1 — 🔓 앱 잠금 원격 해제: 두뇌게임 · 트랜스포머 · 오늘의 경기장 */
-const RC_UNLOCK_KINDS = { brain_unlock:1, transformers_unlock:1, sports_unlock:1 };
+/* v1.2.1 — 🔓 앱 잠금 원격 제어: 두뇌게임 · 트랜스포머 · 오늘의 경기장 (잠금 🔒 / 열기 🔓) */
+const RC_UNLOCK_KINDS = {
+  brain_lock:1, brain_unlock:1,
+  transformers_lock:1, transformers_unlock:1,
+  sports_lock:1, sports_unlock:1
+};
+/* v1.2.1-r3 — 버튼 하나의 확인 표시: 보낸 뒤엔 ⏳, 아이 앱이 확인 파일(2099-12-30)에 그 id 를 적으면 ✅ (10분 동안) */
+function rcKindState(kind){
+  const list = rcOutLoad().filter(c => c.kind === kind);
+  const last = list[list.length - 1];
+  if(!last) return { st:'', mark:'' };
+  if(!last.ackedAt) return { st:'pend', mark:'⏳' };
+  const t = Date.parse(last.ackedAt) || 0;
+  if(t && Date.now() - t < 10 * 60 * 1000) return { st:'ok', mark:'✅' };
+  return { st:'', mark:'' };
+}
 function rcCmdTab(kind){ return kind === 'mode' ? 'mode' : (RC_UNLOCK_KINDS[kind] ? 'unlock' : 'time'); }
 async function rcSend(kind, extra){
   if(rcBusy) return false;
@@ -2692,7 +2746,7 @@ async function rcVerify(cmd){
   rcOutSave(rcOutLoad().filter(c => c.id !== cmd.id));
   rcFlashSet(rcCmdTab(cmd.kind), 'err', '보내지 못한 것 같아요 — 잠시 뒤 다시 눌러 주세요.', 12000);
 }
-/* v1.2.1 — 🔓 앱 잠금 열기: 보고 있는 날짜와 상관없이 **오늘** targetDate 로 보낸다(아이 잠금은 오늘 것만 풀 수 있다) */
+/* v1.2.1-r3 — 🔓 앱 잠금 · 열기: 보고 있는 날짜와 상관없이 **오늘** targetDate 로 보낸다(아이 앱 잠금은 오늘 것만 바뀐다) */
 async function rcSendUnlock(kind){
   if(rcBusy || !RC_UNLOCK_KINDS[kind]) return;
   if(!savedUrl || status !== 'live'){ rcFlashSet('unlock', 'err', '먼저 위의 ⚙️ 연결 설정에서 루틴 앱 드라이브에 연결해 주세요.', 12000); return; }
