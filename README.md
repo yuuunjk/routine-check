@@ -73,6 +73,7 @@ LUKA의 하루(루틴·공부·보너스)를 엄마가 폰/PC에서 한눈에 �
   부모 비밀번호·패턴(트랜스포머) 또는 부모님 확인 비번(오늘의 경기장)으로도 다시 열 수 있습니다.
 - 아이 앱은 적용한 `id` 를 확인 파일(`2099-12-30`)의 `ctl` 배열에 적고,
   이 앱은 보낸 버튼에 `⏳` 를 띄웠다가 5초 폴링으로 확인되면 그 버튼에 `✅` 를 띄웁니다(아래 한 줄에도 `✅ HH:MM 반영했어요`).
+- 한 앱의 `🔒 잠금` · `🔓 열기` 중에서는 **가장 마지막에 보낸 명령 하나에만** `⏳` / `✅` 가 붙습니다 — 아이 앱도 `ts` 순으로 마지막 1건이 이기기 때문입니다(예: `잠금` 뒤 `열기`를 누르면 `잠금`의 `⏳` 는 사라지고 `열기`에만 `⏳`). 새 명령을 보내면 같은 앱의 아직 확인되지 않은 이전 명령은 대기에서 빠집니다(v1.2.1-r4).
 - 연결 주소(`execUrl`)는 각 아이 앱의 부모 설정에서 넣거나 `?exec=…` 로 한 번 열어 자동 저장합니다.
 
 ## 🎁 루카 보상 (v1.1.0-r9)
@@ -139,5 +140,5 @@ state.study.mealDates · selfDates · state.mind
 ## 파일
 
 - `index.html` — 앱 본체(단일 HTML, Pretendard CDN만 사용)
-- `manifest.webmanifest` · `sw.js` (`routine-check-v1.2.1-r3`) · `icon-192.png` · `icon-512.png` · `icon-maskable-192.png` · `icon-maskable-512.png` · `apple-touch-icon.png` (아이콘 B안 · 남색 배경 + 금색 체크 링 + 「루틴」「체크」 두 줄, 경로에 `?v=3` — 설치된 앱을 지우지 않고 아이콘만 갱신되도록 판을 올림)
+- `manifest.webmanifest` · `sw.js` (`routine-check-v1.2.1-r4`) · `icon-192.png` · `icon-512.png` · `icon-maskable-192.png` · `icon-maskable-512.png` · `apple-touch-icon.png` (아이콘 B안 · 남색 배경 + 금색 체크 링 + 「루틴」「체크」 두 줄, 경로에 `?v=3` — 설치된 앱을 지우지 않고 아이콘만 갱신되도록 판을 올림)
 - `.nojekyll` — GitHub Pages 그대로 서빙

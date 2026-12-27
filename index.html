@@ -1000,6 +1000,10 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
      · 두뇌게임 · 트랜스포머 · 오늘의 경기장을 앱마다 한 줄씩 [🔒 잠금] · [🔓 열기] 한 쌍으로 배치.
        state.ctl.cmds 에 kind 'brain_lock' | 'brain_unlock' | 'transformers_lock' | 'transformers_unlock' | 'sports_lock' | 'sports_unlock'.
      · 보낸 버튼에는 ⏳, 아이 앱이 확인 파일(2099-12-30)에 그 id 를 적으면 그 버튼에 ✅ 가 뜬다(10분 동안).
+   v1.2.1-r4 — 한 앱의 잠금·열기 표시는 마지막에 보낸 명령 하나에만 (2026-12-27 · 화면 판 v1.2.1 그대로 · sw 캐시 routine-check-v1.2.1-r4)
+     · 두뇌게임 [🔒 잠금] 뒤 [🔓 열기] 를 누르면 두 버튼에 ⏳ 가 함께 뜨던 것 수정 — 같은 앱 그룹(brain·transformers·sports)에서
+       가장 최근(ts 최대) 명령 하나만 ⏳ / ✅ 를 갖는다(아이 앱도 ts 오름차순 마지막 1건이 이김).
+     · 새 명령을 보내면 같은 앱의 아직 확인되지 않은 이전 명령은 supersededAt 으로 대기(rcPending·하단 ⏳ 문구)에서 빠진다.
    v1.2.0 — ⏰ 시간·연장 · 📋 모드: 2안 탭 전환형 원격 패널 (2026-12-26)
      · #tmBar 를 세그먼트 탭(⏳ 타임머신 | ⏰ 시간·연장 | 📋 모드) 구조로 바꿈 — 타임머신 기능·문구 그대로.
      · 신호 파일(2099-12-31)의 state.ctl 에 명령을 쌓는다 — 마감 연장(ext) · 돌아가는 시각(clock) · 오늘 모드(mode).
@@ -2536,7 +2540,8 @@ function rcOutLoad(){
   return cmds.filter(c => !(c.ackedAt && Date.parse(c.ackedAt) < cut)).slice(-30);
 }
 function rcOutSave(cmds){ try{ localStorage.setItem(RC_OUT_KEY, JSON.stringify({ cmds: cmds.slice(-30) })); }catch(e){} }
-function rcPending(){ return rcOutLoad().filter(c => !c.ackedAt); }
+/* v1.2.1-r4 — 같은 앱의 새 명령을 이어 보내면 아직 확인되지 않은 이전 명령은 supersededAt 이 붙어 대기에서 빠진다 */
+function rcPending(){ return rcOutLoad().filter(c => !c.ackedAt && !c.supersededAt); }
 /* 오늘 날짜의 ctl 명령 — 신호 파일에 들어 있는 것 + 이 기기에서 방금 보낸 것 */
 function rcTodayCmds(){
   const today = todayKey();
@@ -2631,7 +2636,7 @@ function rcTabMsg(tab){
     const who = (tab === 'unlock') ? '아이 태블릿 앱' : '태블릿 루틴 앱';
     return { k:'pend', text:`⏳ 보냈어요 · ${who}이 켜지면 반영돼요 (${rwHm(last.at)})` };
   }
-  const done = rcOutLoad().filter(c => c.ackedAt && mine(c)).slice(-1)[0];
+  const done = rcOutLoad().filter(c => c.ackedAt && !c.supersededAt && mine(c)).slice(-1)[0];
   if(done){
     const t = Date.parse(done.ackedAt) || 0;
     if(t && Date.now() - t < 10 * 60 * 1000) return { k:'ok', text:`✅ ${rwHm(done.ackedAt)} 반영했어요 · 태블릿에 적용됐어요` };
@@ -2702,15 +2707,36 @@ const RC_UNLOCK_KINDS = {
   transformers_lock:1, transformers_unlock:1,
   sports_lock:1, sports_unlock:1
 };
-/* v1.2.1-r3 — 버튼 하나의 확인 표시: 보낸 뒤엔 ⏳, 아이 앱이 확인 파일(2099-12-30)에 그 id 를 적으면 ✅ (10분 동안) */
+/* v1.2.1-r4 — 한 앱의 잠금/열기 짝은 같은 그룹이다. 아이 앱은 ts 오름차순 마지막 명령 1건이 이기므로
+   이 앱의 버튼 표시도 같은 그룹의 가장 최근(ts 최대) 명령 하나에만 붙인다 */
+const RC_UNLOCK_GROUP = {
+  brain_lock:'brain', brain_unlock:'brain',
+  transformers_lock:'transformers', transformers_unlock:'transformers',
+  sports_lock:'sports', sports_unlock:'sports'
+};
+/* v1.2.1-r4 — 버튼 하나의 확인 표시: 같은 앱 그룹의 가장 최근 명령이 이 버튼(kind)일 때만 ⏳ / ✅ (10분 동안).
+   최근 명령이 반대 방향이면 이 버튼에는 아무 표시도 남기지 않는다. */
 function rcKindState(kind){
-  const list = rcOutLoad().filter(c => c.kind === kind);
-  const last = list[list.length - 1];
-  if(!last) return { st:'', mark:'' };
+  const grp = RC_UNLOCK_GROUP[kind] || '';
+  const list = rcOutLoad().filter(c => !c.supersededAt && (grp ? RC_UNLOCK_GROUP[c.kind] === grp : c.kind === kind));
+  let last = null;
+  list.forEach(c => { if(!last || Number(c.ts || 0) >= Number(last.ts || 0)) last = c; });
+  if(!last || last.kind !== kind) return { st:'', mark:'' };
   if(!last.ackedAt) return { st:'pend', mark:'⏳' };
   const t = Date.parse(last.ackedAt) || 0;
   if(t && Date.now() - t < 10 * 60 * 1000) return { st:'ok', mark:'✅' };
   return { st:'', mark:'' };
+}
+/* 같은 앱 그룹의 아직 확인되지 않은 이전 명령을 새 명령으로 대체 표시한다 (기록은 ack 병합을 위해 남긴다) */
+function rcSupersede(out, cmd){
+  const grp = RC_UNLOCK_GROUP[cmd.kind];
+  if(!grp) return;
+  out.forEach(c => {
+    if(!c.ackedAt && !c.supersededAt && c.id !== cmd.id && RC_UNLOCK_GROUP[c.kind] === grp){
+      c.supersededAt = cmd.at || new Date().toISOString();
+      c.supersededBy = cmd.id;
+    }
+  });
 }
 function rcCmdTab(kind){ return kind === 'mode' ? 'mode' : (RC_UNLOCK_KINDS[kind] ? 'unlock' : 'time'); }
 async function rcSend(kind, extra){
@@ -2743,7 +2769,9 @@ async function rcVerify(cmd){
   if(rcAck.ids.indexOf(cmd.id) >= 0) return;
   try{ await rtmLoad(); }catch(e){}
   if((rcSigCtl || []).some(c => c.id === cmd.id)){ rcRender(); return; }
-  rcOutSave(rcOutLoad().filter(c => c.id !== cmd.id));
+  const kept = rcOutLoad().filter(c => c.id !== cmd.id);
+  kept.forEach(c => { if(c.supersededBy === cmd.id){ delete c.supersededAt; delete c.supersededBy; } });
+  rcOutSave(kept);
   rcFlashSet(rcCmdTab(cmd.kind), 'err', '보내지 못한 것 같아요 — 잠시 뒤 다시 눌러 주세요.', 12000);
 }
 /* v1.2.1-r3 — 🔓 앱 잠금 · 열기: 보고 있는 날짜와 상관없이 **오늘** targetDate 로 보낸다(아이 앱 잠금은 오늘 것만 바뀐다) */
@@ -2763,7 +2791,7 @@ async function rcSendUnlock(kind){
     rcFlashSet('unlock', 'err', '보내지 못했어요 — 드라이브 연결을 확인하고 다시 눌러 주세요.', 12000);
     return;
   }
-  const out = rcOutLoad(); out.push(cmd); rcOutSave(out);
+  const out = rcOutLoad(); rcSupersede(out, cmd); out.push(cmd); rcOutSave(out);
   rcFlashSet('unlock', 'pend', `⏳ 보냈어요 · 아이 태블릿이 켜지면 반영돼요 (${rwHm(cmd.at)})`, RW_POLL_MS * 2);
   rwTimerStart();
   rcVerify(cmd);
