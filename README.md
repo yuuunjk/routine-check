@@ -77,6 +77,16 @@ LUKA의 하루(루틴·공부·보너스)를 엄마가 폰/PC에서 한눈에 �
 - 한 앱의 `🔒 잠금` · `🔓 열기` 중에서는 **가장 마지막에 보낸 명령 하나에만** `⏳` / `✅` 가 붙습니다 — 아이 앱도 `ts` 순으로 마지막 1건이 이기기 때문입니다(예: `잠금` 뒤 `열기`를 누르면 `잠금`의 `⏳` 는 사라지고 `열기`에만 `⏳`). 새 명령을 보내면 같은 앱의 아직 확인되지 않은 이전 명령은 대기에서 빠집니다(v1.2.1-r4).
 - 연결 주소(`execUrl`)는 각 아이 앱의 부모 설정에서 넣거나 `?exec=…` 로 한 번 열어 자동 저장합니다.
 
+### 🧠 두뇌게임 오늘 사용 시간 · ＋10/20/30분 연장 (v1.2.1-r8)
+
+- `🧠 두뇌게임` 줄에 오늘 사용 시간이 실시간으로 보입니다 — 예: `24 / 30분 사용 · 남은 6분` (다 쓰면 `30 / 30분 사용 · 오늘 다 썼어요`, 연장했으면 `· 연장 ＋10분`, 노는 중이면 `· 사용 중`). 옆의 얇은 게이지는 사용/허용 비율(초록 → 80% 이상 앰버 → 다 씀 로즈).
+- 값은 두뇌팡팡이 확인 파일(`2099-12-30`)의 `state.bg` 에 적어 두는 오늘 사용량을 읽습니다:
+  `{ day, todayUsedMin, todayUsedSec, todayLimitMin, extraMin, remainingMin, remainingSec, playing, exhausted, updatedAt }`.
+  잠금 탭을 보는 동안 5초마다, 그 밖에는 10초 폴링·확인(ack) 폴링과 함께 갱신합니다.
+- `＋10분` · `＋20분` · `＋30분` 버튼을 누르면 신호 파일(`2099-12-31`)의 `state.ctl.cmds` 에 `{ kind:'brain_extend', minutes }` (오늘 `targetDate`)를 쌓습니다. 오늘 합계 `+120분`까지.
+- 두뇌팡팡은 5초 폴링으로 바로 받아 오늘 허용 시간(기본 30분 + 연장분)을 늘리고, 잠겨 있었어도(`오늘 30분 다 썼어요`) **새로고침 없이** 시간 고르기 창을 열어 줍니다. 적용되면 확인 파일의 `ctl` 에 id 가 들어오고 버튼이 `⏳ → ✅` 로 바뀝니다.
+- Apps Script 변경 없음 — 기존 `backupGet` / `backupSave` 의 `2099-12-30` · `2099-12-31` 자리를 그대로 씁니다.
+
 ## 🎁 루카 보상 (v1.1.0-r9)
 
 날짜 카드 아래 **한 장의 카드**입니다 — `🍎 과일` · `🌟 스페셜 과일` · `⚡ 강화 XP` 세 칸이
@@ -141,5 +151,5 @@ state.study.mealDates · selfDates · state.mind
 ## 파일
 
 - `index.html` — 앱 본체(단일 HTML, Pretendard CDN만 사용)
-- `manifest.webmanifest` · `sw.js` (`routine-check-v1.2.1-r7`) · `icon-192.png` · `icon-512.png` · `icon-maskable-192.png` · `icon-maskable-512.png` · `apple-touch-icon.png` (아이콘 1안 웜 아이보리 · 오트밀 크림 바탕 + 웜 골드 체크 링 + 딥 슬레이트 「루틴」「체크」 두 줄, 경로에 `?v=4` — 설치된 앱을 지우지 않고 아이콘만 갱신되도록 판을 올림)
+- `manifest.webmanifest` · `sw.js` (`routine-check-v1.2.1-r8`) · `icon-192.png` · `icon-512.png` · `icon-maskable-192.png` · `icon-maskable-512.png` · `apple-touch-icon.png` (아이콘 1안 웜 아이보리 · 오트밀 크림 바탕 + 웜 골드 체크 링 + 딥 슬레이트 「루틴」「체크」 두 줄, 경로에 `?v=4` — 설치된 앱을 지우지 않고 아이콘만 갱신되도록 판을 올림)
 - `.nojekyll` — GitHub Pages 그대로 서빙
