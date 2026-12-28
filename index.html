@@ -1007,6 +1007,11 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
    v1.2.1-r5 — 🎨 앱 아이콘 새로 — 1안 웜 아이보리 (2026-12-29 · 화면 판 v1.2.1 그대로 · sw 캐시 routine-check-v1.2.1-r5)
      · 오트밀 크림 바탕 · 딥 슬레이트 「루틴」「체크」 · 웜 골드 체크 링. maskable 은 내용 80% 로 줄여 안전 원 안에.
      · 아이콘 주소 ?v=3 → ?v=4.
+   v1.2.1-r6 — ⚡ 오늘 우선 로딩 · 나머지 6일 백그라운드 최적화 (2026-12-29 · 화면 판 v1.2.1 그대로 · sw 캐시 routine-check-v1.2.1-r6)
+     · loadData 가 backupList 와 현재 보고 있는 날의 backupGet 을 Promise.all 로 동시에 보내고,
+       현재 날이 오면 바로 status='live' · loading=false · renderAll() — 로딩 배너가 바로 사라지고 루틴·보상·진행이 먼저 뜬다.
+     · 나머지 최근 6일은 화면을 띄운 뒤 백그라운드(bgLoadRest)에서 병렬로 받아 주간·달력 숫자만 조용히 채운다.
+       그동안 전체 로딩 배너 없음 · pollSheet 는 bgLoading 동안 쉼 · loadSeq 로 늦게 끝난 이전 요청이 새 화면을 덮지 않게.
    v1.2.0 — ⏰ 시간·연장 · 📋 모드: 2안 탭 전환형 원격 패널 (2026-12-26)
      · #tmBar 를 세그먼트 탭(⏳ 타임머신 | ⏰ 시간·연장 | 📋 모드) 구조로 바꿈 — 타임머신 기능·문구 그대로.
      · 신호 파일(2099-12-31)의 state.ctl 에 명령을 쌓는다 — 마감 연장(ext) · 돌아가는 시각(clock) · 오늘 모드(mode).
@@ -1094,6 +1099,8 @@ let status = 'off';           // off | loading | live | error | sample
 let errMsg = '';
 let lastLoad = 0;
 let loading = false;
+let bgLoading = false;        // v1.2.1-r6 — 나머지 최근 6일 백그라운드 로딩 중 (화면을 막지 않는다 · pollSheet 잠시 쉼)
+let loadSeq = 0;              // v1.2.1-r6 — loadData 세대. 뒤늦게 끝난 이전 요청이 새 화면을 덮지 않게
 let dayLoading = '';
 let listFiles = [];           // [{ day, name, size, modified, at }]
 let snaps = {};               // day(YYYY-MM-DD) → payload { app, version, savedAt, state }
@@ -1158,6 +1165,7 @@ function clearConn(){
   saveConn('', '');
   snaps = {}; listFiles = []; sample = false; errMsg = '';
   reqDays.clear();
+  loadSeq++; loading = false; bgLoading = false;
   status = 'off'; lastLoad = 0;
   useSample();
   renderAll();
@@ -1233,48 +1241,111 @@ function lastDays(n, endKey){
   for(let i = n - 1; i >= 0; i--) out.push(shiftDayKey(end, -i));
   return out;
 }
+/* v1.2.1-r6 — ⚡ 오늘(보고 있는 날) 우선 로딩 → 즉시 화면 · 나머지 최근 6일은 백그라운드 조용히
+   · backupGet 은 day 만 넘기면 그날 파일(luka-backup-<day>.json)을 바로 열기 때문에 backupList 를
+     기다릴 필요가 없다(신호 파일 2099-12-31 도 같은 방식으로 목록 없이 읽는다). 그래서 loadData 는
+     backupList 와 현재 날 backupGet 을 동시에(Promise.all) 보내고, 둘 다 오면 바로 live 로 그린다.
+   · 나머지 6일은 화면을 띄운 뒤 Promise.all 로 백그라운드에서 받아 달력·주간 칸만 조용히 채운다.
+     그동안 status 는 live 그대로 — 전체를 덮는 '드라이브에서 불러오는 중…' 배너를 띄우지 않는다. */
+function snapHasState(r){
+  return !!(r && r.ok && r.data && r.data.ok !== false && r.data.data && r.data.data.state);
+}
+/* 그날 백업 파일이 아직 없음 — 오류가 아니다 (backupGet 은 없는 날에 not found / data:null) */
+function isMissingDay(r){
+  if(!r || r.ok === false) return false;
+  if(r.data == null) return true;
+  if(r.data.ok === false) return /not\s*found|없/i.test(String(r.data.error || ''));
+  return !!(r.data.ok !== false && (!r.data.data || !r.data.data.state));
+}
+async function getDayQuiet(day, seq){
+  reqDays.add(day);
+  const r = await api({ action:'backupGet', day });
+  if(snapHasState(r)){
+    if(seq == null || seq === loadSeq) snaps[day] = r.data.data;
+  }
+  return r;
+}
 async function loadData(force){
   if(!savedUrl){ useSample(); renderAll(); return; }
   if(loading) return;
-  loading = true;
+  loading = true; bgLoading = false;
+  const seq = ++loadSeq;
   status = 'loading'; errMsg = '';
   renderBanner(); renderSync();
+  $('refreshBtn').disabled = true;
+  const focus = ui.sel || todayKey();
+  const days = lastDays(7);
+  if(force){
+    const clr = new Set(days); clr.add(focus);
+    clr.forEach(d => { delete snaps[d]; reqDays.delete(d); });
+    if(typeof recCache !== 'undefined' && recCache) recCache = new Map();
+  }
+  /* 현재 날은 backupList 와 동시에 · 신호 파일도 함께 · 셋 다 화면을 막지 않도록 병렬로 */
+  const focusP = snaps[focus] ? Promise.resolve(null) : getDayQuiet(focus, seq);
+  const listP = api({ action:'backupList' }).catch(e => ({ ok:false, data:null, err:String(e && e.message || e) }));
+  const rtmP = rtmLoad().catch(() => {});
+  let focusR = null;
   try{
-    const list = await api({ action:'backupList' });
+    const both = await Promise.all([listP, focusP]);
+    const list = both[0]; focusR = both[1];
+    if(seq !== loadSeq) return;
     if(!(list.ok && list.data && list.data.ok !== false)) throw new Error(errText(list));
     listFiles = (Array.isArray(list.data.files) ? list.data.files : []).map(normFile).filter(Boolean)
       .sort((a,b) => b.day.localeCompare(a.day));
-    const days = lastDays(7);
-    if(force) days.forEach(d => { delete snaps[d]; reqDays.delete(d); });
-    const jobs = days.map(d => {
-      if(snaps[d] || !fileFor(d)) return null;
-      return api({ action:'backupGet', day:d }).then(r => {
-        if(r.ok && r.data && r.data.ok !== false && r.data.data && r.data.data.state) snaps[d] = r.data.data;
-      });
-    }).filter(Boolean);
-    await Promise.all(jobs);
-    /* 콜드 스타트(첫 실행 8초+)로 몇 날이 실패하면 한 번만 다시 시도한다 */
-    let missing = days.filter(d => fileFor(d) && !snaps[d]);
-    for(const d of missing){ if(!snaps[d]) await fetchDay(d); }
-    missing = days.filter(d => fileFor(d) && !snaps[d]);
+    /* 오늘 파일은 있는데 backupGet 이 일시 실패(콜드 스타트 등)했다면 한 번만 더 바로 받는다 */
+    if(!snaps[focus] && fileFor(focus) && focusR && !isMissingDay(focusR)) await getDayQuiet(focus, seq);
+    if(seq !== loadSeq) return;
     status = 'live';
     lastLoad = Date.now();
     syncAt = hhmm(new Date());
-    errMsg = missing.length ? `${missing.length}일 기록을 받지 못했어요` : '';
+    loading = false;
+    bgLoadRest(seq, focus, days);      /* 먼저 시작 — reqDays 를 채워 두어 renderWeek 의 ensureWeek 이 같은 날을 또 받지 않게 */
+    renderAll();                       /* ← 오늘 화면이 먼저 뜬다 (로딩 배너 사라짐) */
   }catch(e){
-    status = 'error';
-    errMsg = String(e && e.message ? e.message : e) || '불러오지 못했어요';
+    if(seq === loadSeq){
+      status = 'error';
+      errMsg = String(e && e.message ? e.message : e) || '불러오지 못했어요';
+      loading = false;
+      renderAll();
+    }
+    return;
   }
-  loading = false;
-  if(status === 'live'){ try{ await rtmLoad(); }catch(e){} }
-  renderAll();
+  /* 타임머신·원격 제어 신호는 화면을 막지 않는다 — 도착하면 조용히 다시 그린다 */
+  rtmP.then(() => { if(seq === loadSeq) renderAll(); });
+  if(rwPending().length || rcPending().length){
+    rwLoadAck().then(() => { if(seq === loadSeq) renderAll(); }).catch(() => {});
+  }
+}
+/* 나머지 최근 6일 — 화면을 띄운 뒤 병렬로 받아 조용히 다시 그린다 */
+async function bgLoadRest(seq, focus, days){
+  bgLoading = true;
+  try{
+    const seen = Array.from(new Set([focus].concat(days)));
+    /* 이미 다른 경로(ensureWeek·ensureDay)가 요청 중인 날은 건너뛴다 — 단, focus 는 여기서 재시도 대상 */
+    const rest = seen.filter(d => fileFor(d) && !snaps[d] && (d === focus || !reqDays.has(d)));
+    if(rest.length){
+      await Promise.all(rest.map(d => getDayQuiet(d, seq)));
+      if(seq !== loadSeq) return;
+      /* 콜드 스타트(첫 실행 8초+)로 몇 날이 실패하면 백그라운드에서 한 번만 더 시도한다 */
+      const again = rest.filter(d => !snaps[d] && fileFor(d));
+      for(const d of again){ if(seq !== loadSeq) return; if(!snaps[d]) await getDayQuiet(d, seq); }
+      if(seq !== loadSeq) return;
+      const missed = seen.filter(d => fileFor(d) && !snaps[d]);
+      missed.forEach(d => reqDays.delete(d));           /* 나중에 그 날을 고르면 그때 다시 받게 */
+      if(missed.length) errMsg = `${missed.length}일 기록을 받지 못했어요`;
+      else if(/일 기록을 받지 못했어요$/.test(errMsg)) errMsg = '';
+      lastLoad = Date.now(); syncAt = hhmm(new Date());
+      renderAll();                                     /* 달력·주간 칸만 조용히 채워진다 */
+    }
+  }catch(e){}
+  finally{ if(seq === loadSeq) bgLoading = false; }
 }
 const reqDays = new Set();
 async function fetchDay(day){
   reqDays.add(day);
   const r = await api({ action:'backupGet', day });
-  if(r.ok && r.data && r.data.ok !== false && r.data.data && r.data.data.state) snaps[day] = r.data.data;
-  else if(!r.ok || (r.data && r.data.ok === false)) errMsg = errText(r);
+  if(snapHasState(r)) snaps[day] = r.data.data;
+  else if(!isMissingDay(r)) errMsg = errText(r);
   return r;
 }
 async function ensureDay(day){
@@ -3022,7 +3093,7 @@ const POLL_MS = 10000;
 let pollBusy = false, pollFails = 0;
 
 async function pollSheet(){
-  if(!savedUrl || document.hidden || loading || pollBusy) return;
+  if(!savedUrl || document.hidden || loading || bgLoading || pollBusy) return;
   pollBusy = true;
   let changed = false;
   try{
@@ -3077,7 +3148,7 @@ async function pollSheet(){
 /* 돌아오면 자동 갱신 — v1.1.0-r12: 대기 제한(8초·30초) 없이 바로 확인 */
 let lastAutoAt = 0;
 function autoPoll(){
-  if(!savedUrl || document.hidden || loading) return;
+  if(!savedUrl || document.hidden || loading || bgLoading) return;
   const now = Date.now();
   if(now - lastAutoAt < 1200) return;   // visibilitychange 와 focus 가 잇달아 와도 한 번만
   lastAutoAt = now;

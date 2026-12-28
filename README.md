@@ -140,5 +140,5 @@ state.study.mealDates · selfDates · state.mind
 ## 파일
 
 - `index.html` — 앱 본체(단일 HTML, Pretendard CDN만 사용)
-- `manifest.webmanifest` · `sw.js` (`routine-check-v1.2.1-r5`) · `icon-192.png` · `icon-512.png` · `icon-maskable-192.png` · `icon-maskable-512.png` · `apple-touch-icon.png` (아이콘 1안 웜 아이보리 · 오트밀 크림 바탕 + 웜 골드 체크 링 + 딥 슬레이트 「루틴」「체크」 두 줄, 경로에 `?v=4` — 설치된 앱을 지우지 않고 아이콘만 갱신되도록 판을 올림)
+- `manifest.webmanifest` · `sw.js` (`routine-check-v1.2.1-r6`) · `icon-192.png` · `icon-512.png` · `icon-maskable-192.png` · `icon-maskable-512.png` · `apple-touch-icon.png` (아이콘 1안 웜 아이보리 · 오트밀 크림 바탕 + 웜 골드 체크 링 + 딥 슬레이트 「루틴」「체크」 두 줄, 경로에 `?v=4` — 설치된 앱을 지우지 않고 아이콘만 갱신되도록 판을 올림)
 - `.nojekyll` — GitHub Pages 그대로 서빙
