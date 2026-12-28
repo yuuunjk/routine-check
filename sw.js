@@ -20,18 +20,21 @@
      ctl 명령 6종(brain_lock·brain_unlock·transformers_lock·transformers_unlock·sports_lock·sports_unlock) · 보낸 버튼 ⏳ → 확인되면 ✅. 화면 판 v1.2.1 그대로, 캐시만 올림 */
 /* v1.2.1-r4 — 🔒 2026-12-27 — 한 앱의 잠금·열기 버튼 중 마지막에 보낸 명령 하나에만 ⏳ / ✅ 표시(같은 앱 그룹의 최신 ts 명령만).
      새 명령을 보내면 같은 앱의 미확인 이전 명령은 대체(supersededAt)되어 rcPending·⏳ 문구에서 빠짐. 화면 판 v1.2.1 그대로, 캐시만 올림 */
+/* v1.2.1-r5 — 🎨 앱 아이콘 새로 — 1안 웜 아이보리(오트밀 크림 바탕 · 딥 슬레이트 「루틴」「체크」 · 웜 골드 체크 링) ·
+     maskable 을 따로 그려(내용 80%) 안드로이드가 모서리를 잘라도 글자가 안 잘리게 — icon-maskable-192 · 512.png
+     아이콘 주소 ?v=3 → ?v=4. 화면 판 v1.2.1 그대로, 캐시만 올림 */
 /* v1.2.0-r1 — ⏰ 2026-12-26 — 2안 탭 전환형 원격 패널: ⏳ 타임머신 | ⏰ 시간·연장(마감 +10/20/30분 · 돌아가는 시각) | 📋 모드(등교/방과후/공휴일/방학).
      신호 파일(2099-12-31)의 state.ctl 로 명령을 보내고 확인 파일(2099-12-30)의 ctl 칸으로 [반영됨]을 본다. 화면 판 v1.1.0 → v1.2.0 */
-const CACHE = 'routine-check-v1.2.1-r4';
+const CACHE = 'routine-check-v1.2.1-r5';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icon-192.png?v=3',
-  './icon-512.png?v=3',
-  './icon-maskable-192.png?v=3',
-  './icon-maskable-512.png?v=3',
-  './apple-touch-icon.png?v=3'
+  './icon-192.png?v=4',
+  './icon-512.png?v=4',
+  './icon-maskable-192.png?v=4',
+  './icon-maskable-512.png?v=4',
+  './apple-touch-icon.png?v=4'
 ];
 
 self.addEventListener('install', event => {
