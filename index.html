@@ -370,6 +370,42 @@ h1,h2,h3{margin:0;font-weight:700}
 .cal-foot{margin-top:8px;padding-top:8px;border-top:1px solid var(--line2);font-size:10.5px;color:var(--muted);display:flex;align-items:center;gap:6px}
 .cal-foot .d{width:4px;height:4px;border-radius:50%;background:var(--sage-line);flex:none}
 
+/* ---------- v1.2.1-r7 · 맨 위 오늘 상태 1줄 요약 (아침 · 오후 · 잘 준비 · 오늘의 공부) ---------- */
+.daybar{
+  display:flex;align-items:stretch;gap:2px;
+  background:var(--paper);border:1px solid var(--line);border-radius:13px;
+  box-shadow:0 1px 1px rgba(31,48,62,.03);
+  padding:4px;margin:0 0 8px;
+}
+.daybar .db{
+  flex:1 1 auto;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  height:29px;padding:0 8px;border-radius:9px;
+  font-size:12px;font-weight:600;letter-spacing:-.01em;line-height:1;color:var(--ink2);
+  white-space:nowrap;font-variant-numeric:tabular-nums;
+  transition:background .12s;
+}
+.daybar .db:hover{background:var(--cream2)}
+.daybar .db:active{transform:translateY(1px)}
+.daybar .db:focus-visible{outline:2px solid #A9BFAD;outline-offset:1px}
+.daybar .db .e{font-size:13px;line-height:1;flex:none}
+.daybar .db .n{color:var(--ink2);font-weight:600}
+.daybar .db .s{color:var(--muted);font-weight:700;margin-left:1px}
+.daybar .db[data-s="done"] .s{color:var(--sage)}
+.daybar .db[data-s="ing"] .s{color:var(--amber)}
+.daybar .db[data-s="idle"] .s{color:var(--muted)}
+.daybar .db[data-s="none"] .n,.daybar .db[data-s="none"] .s{color:var(--faint)}
+.card.hl{outline:2px solid var(--sage-line);outline-offset:2px}
+.card{scroll-margin-top:10px}
+@media (max-width:560px){
+  .daybar{padding:3px;gap:0;margin:0 0 8px}
+  .daybar .db{font-size:11.5px;padding:0 4px;gap:3px;height:29px}
+  .daybar .db .e{font-size:12px}
+}
+@media (max-width:380px){
+  .daybar .db{font-size:11px;letter-spacing:-.02em;padding:0 2px;gap:2px}
+  .daybar .db .e{font-size:11.5px}
+}
+
 /* ---------- summary ---------- */
 .sumhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:10px 2px 5px}
 .sumhead h2{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted);text-transform:uppercase}
@@ -743,6 +779,9 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
     </div>
   </header>
 
+  <!-- v1.2.1-r7 — 📋 맨 위 오늘 상태 1줄 요약: ☀️ 아침 · 🌤️ 오후 · 🌙 잘 준비 · 📚 오늘의 공부 (누르면 그 카드로 이동) -->
+  <section class="daybar" id="dayBar" role="group" aria-label="오늘 상태 요약"></section>
+
   <div class="banner" id="banner" data-t="off" role="status" aria-live="polite">
     <span class="bi" aria-hidden="true">⚙️</span>
     <div class="bt"><b id="bTitle">루틴 앱 백업 연결하기</b><span id="bDesc"></span></div>
@@ -1012,6 +1051,11 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
        현재 날이 오면 바로 status='live' · loading=false · renderAll() — 로딩 배너가 바로 사라지고 루틴·보상·진행이 먼저 뜬다.
      · 나머지 최근 6일은 화면을 띄운 뒤 백그라운드(bgLoadRest)에서 병렬로 받아 주간·달력 숫자만 조용히 채운다.
        그동안 전체 로딩 배너 없음 · pollSheet 는 bgLoading 동안 쉼 · loadSeq 로 늦게 끝난 이전 요청이 새 화면을 덮지 않게.
+   v1.2.1-r7 — 📋 맨 위 오늘 상태 1줄 요약 (2026-12-29 · 화면 판 v1.2.1 그대로 · sw 캐시 routine-check-v1.2.1-r7)
+     · 헤더 바로 아래 #dayBar 한 줄: ☀️ 아침 · 🌤️ 오후 · 🌙 잘 준비 · 📚 오늘의 공부.
+       완료 ✓ · 진행 중 2/4 · 시작 전 대기 · 오후 없는 날(공휴일)은 오후 없음 · 기록 없는 날은 —.
+     · renderAll() 안에서 오늘 레코드(rec(ui.sel))로 바로 채워진다 — r6 오늘 우선 로딩으로 오늘 데이터가 오자마자 보인다.
+     · 칸을 누르면 그 루틴 카드(또는 오늘의 공부 카드)로 부드럽게 내려가 잠깐 테두리(.hl)로 표시한다.
    v1.2.0 — ⏰ 시간·연장 · 📋 모드: 2안 탭 전환형 원격 패널 (2026-12-26)
      · #tmBar 를 세그먼트 탭(⏳ 타임머신 | ⏰ 시간·연장 | 📋 모드) 구조로 바꿈 — 타임머신 기능·문구 그대로.
      · 신호 파일(2099-12-31)의 state.ctl 에 명령을 쌓는다 — 마감 연장(ext) · 돌아가는 시각(clock) · 오늘 모드(mode).
@@ -1762,6 +1806,37 @@ function statusOf(done, total, isToday, exists, virtual){
   if(done === 0) return isToday ? { cls:'idle', label:'시작 전' } : { cls:'miss', label:'미완료' };
   return isToday ? { cls:'ing', label:'진행 중' } : { cls:'miss', label:'미완료' };
 }
+/* v1.2.1-r7 — 📋 맨 위 오늘 상태 1줄 요약 */
+function dayBarState(r, done, total, none){
+  if(!r.exists) return { s:'none', t:'—' };
+  if(none || !total) return { s:'none', t:'없음' };
+  if(done === total) return { s:'done', t:'✓' };
+  if(done === 0) return { s:'idle', t:'대기' };
+  return { s:'ing', t:`${done}/${total}` };
+}
+function renderDayBar(){
+  const bar = $('dayBar');
+  if(!bar) return;
+  const r = rec(ui.sel);
+  const cells = [
+    { k:'morning', e:'☀️', n:'아침', done:r.morning.done, total:r.morning.total },
+    r.after
+      ? { k:'after', e:'🌤️', n:'오후', done:r.after.done, total:r.after.total }
+      : { k:'after', e:'🌤️', n:'오후', none:true },
+    { k:'night', e:'🌙', n:'잘 준비', done:r.night.done, total:r.night.total },
+    { k:'study', e:'📚', n:'오늘의 공부', done:r.studyDone, total:r.studyTotal }
+  ];
+  bar.innerHTML = cells.map(c => {
+    const s = dayBarState(r, c.done, c.total, c.none);
+    const word = !r.exists ? '기록 없음'
+      : s.s === 'done' ? `완료 ${c.done}/${c.total}`
+      : (c.none || !c.total) ? '없음'
+      : s.s === 'idle' ? `시작 전 0/${c.total}`
+      : `${c.done}/${c.total} 진행 중`;
+    return `<button type="button" class="db" data-k="${c.k}" data-s="${s.s}" aria-label="${c.n} ${word} — 아래로 이동">` +
+      `<span class="e" aria-hidden="true">${c.e}</span><span class="n">${c.n}</span><span class="s">${s.t}</span></button>`;
+  }).join('');
+}
 function renderSummary(){
   const r = rec(ui.sel);
   const t = dayTotals(r);
@@ -1996,6 +2071,7 @@ function renderAll(){
   rwRender();
   rcRender();
   renderWeek();
+  renderDayBar();
   renderSummary();
   renderRoutines();
   renderLower();
@@ -2958,6 +3034,20 @@ function closeCal(){
 $('prevBtn').addEventListener('click', () => shiftDay(-1));
 $('nextBtn').addEventListener('click', () => shiftDay(1));
 $('todayBtn').addEventListener('click', () => selectDay(todayKey()));
+$('dayBar').addEventListener('click', e => {
+  const b = e.target.closest('.db[data-k]');
+  if(!b) return;
+  const k = b.dataset.k;
+  const target = k === 'study' ? document.querySelector('#lower .card.study')
+                               : document.querySelector(`#routines .card[data-rid="${k}"]`);
+  if(!target) return;
+  const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  document.querySelectorAll('.card.hl').forEach(x => x.classList.remove('hl'));
+  target.classList.add('hl');
+  clearTimeout(window.__dayBarHl);
+  window.__dayBarHl = setTimeout(() => target.classList.remove('hl'), 1300);
+});
 $('week').addEventListener('click', e => {
   const b = e.target.closest('[data-day]');
   if(b && !b.disabled) selectDay(b.dataset.day);
