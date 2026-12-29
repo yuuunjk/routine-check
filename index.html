@@ -58,7 +58,7 @@ h1,h2,h3{margin:0;font-weight:700}
 .tnum{font-variant-numeric:tabular-nums;font-feature-settings:"tnum" on}
 [hidden]{display:none !important}
 
-.shell{max-width:1240px;margin:0 auto;padding:12px 24px 12px}
+.shell{max-width:1240px;margin:0 auto;padding:12px 24px 70px}
 
 /* ---------- top ---------- */
 .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:6px;flex-wrap:wrap}
@@ -608,7 +608,7 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
   #connBtn{order:2}
 }
 @media (max-width:560px){
-  .shell{padding:12px 14px 22px}
+  .shell{padding:12px 14px 72px}
   .top{margin-bottom:10px}
   .btext > span{display:none}
   .sync{font-size:10.5px}
@@ -776,6 +776,33 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
   .rcbrain-bar{flex:1 1 auto;min-width:60px;margin-top:7px}
   .rcbrain-ext{flex:1 1 100%;order:4;margin-left:0}
   .rcbext{flex:1 1 0;justify-content:center;height:29px}
+}
+
+/* v1.2.1-r9 — ⬆️ 맨 위로 플로팅 버튼 (240px 넘게 내리면 오른쪽 아래에 나타남 · 웜 아이보리/우드 톤) */
+.topbtn{
+  position:fixed;
+  right:calc(16px + env(safe-area-inset-right, 0px));
+  bottom:calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index:60;
+  height:44px;min-width:44px;padding:0 14px 0 9px;
+  display:inline-flex;align-items:center;gap:7px;
+  border-radius:999px;border:1px solid #E2D7C0;
+  background:rgba(255,253,248,.97);
+  box-shadow:0 2px 5px rgba(31,48,62,.07), 0 14px 28px -14px rgba(31,48,62,.42);
+  color:var(--ink);font-size:12px;font-weight:700;letter-spacing:-.01em;white-space:nowrap;
+  animation:topBtnIn .18s ease-out;
+  -webkit-tap-highlight-color:transparent;
+}
+@keyframes topBtnIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+.topbtn:hover{background:#fff;border-color:#D8CBB0}
+.topbtn:active{transform:translateY(1px) scale(.98)}
+.topbtn:focus-visible{outline:2px solid #A9BFAD;outline-offset:2px}
+.topbtn .ta{width:26px;height:26px;border-radius:50%;background:var(--navy);color:#FBF8F2;display:grid;place-items:center;font-size:14px;line-height:1;flex:none;padding-bottom:1px}
+@media (max-width:560px){
+  .topbtn{right:calc(14px + env(safe-area-inset-right, 0px));bottom:calc(16px + env(safe-area-inset-bottom, 0px))}
+}
+@media (prefers-reduced-motion:reduce){
+  .topbtn{animation:none}
 }
 
 </style>
@@ -992,6 +1019,9 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
   </footer>
 
 </div>
+
+<!-- v1.2.1-r9 — ⬆️ 맨 위로 플로팅 버튼: 240px 넘게 내리면 오른쪽 아래에 떠오르고, 맨 위로 돌아가면 숨는다 -->
+<button class="topbtn" id="topBtn" type="button" aria-label="맨 위로" title="맨 위로" hidden><span class="ta" aria-hidden="true">↑</span><span class="tb">맨 위로</span></button>
 
 <dialog id="connDlg" aria-labelledby="dlgTitle">
   <div class="dlg" id="connForm">
@@ -2122,6 +2152,7 @@ function renderAll(){
   $('refreshBtn').disabled = loading || !savedUrl;
   $('refreshBtn').title = !savedUrl ? '연결하면 새로고침할 수 있어요' : '드라이브에서 다시 불러오기';
   $('refreshBtn').innerHTML = loading ? '<span class="spin" aria-hidden="true">↻</span> 불러오는 중' : '🔄 새로고침';
+  updateTopBtn();
 }
 
 /* =====================================================================
@@ -3257,6 +3288,38 @@ $('routines').addEventListener('click', e => {
   b.setAttribute('aria-expanded', String(!closed));
 });
 $('refreshBtn').addEventListener('click', () => loadData(true));
+
+/* =====================================================================
+   v1.2.1-r9 — ⬆️ 맨 위로 플로팅 버튼
+   · 240px 넘게 내려갔을 때만 오른쪽 아래에 보인다(맨 위 부근에서는 숨김).
+   · 누르면 부드럽게 맨 위로 — 스크롤이 0 부근으로 돌아오면 저절로 다시 숨는다.
+   · 탭 전환·날짜 변경·글자 크기 변화로 화면 높이가 바뀌어도 scroll/resize 이벤트로 다시 계산한다.
+   ===================================================================== */
+const topBtn = $('topBtn');
+const TOPBTN_SHOW_Y = 240;
+function updateTopBtn(){
+  if(!topBtn) return;
+  const y = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+  const show = y > TOPBTN_SHOW_Y;
+  if(show === !topBtn.hidden) return;
+  if(show){
+    topBtn.hidden = false;
+  }else{
+    if(document.activeElement === topBtn) topBtn.blur();
+    topBtn.hidden = true;
+  }
+}
+if(topBtn){
+  topBtn.addEventListener('click', () => {
+    const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    try{ window.scrollTo({ top:0, left:0, behavior: reduce ? 'auto' : 'smooth' }); }
+    catch(e){ try{ window.scrollTo(0, 0); }catch(e2){} }
+  });
+  window.addEventListener('scroll', updateTopBtn, { passive:true });
+  window.addEventListener('resize', updateTopBtn);
+  window.addEventListener('orientationchange', () => setTimeout(updateTopBtn, 120));
+  window.addEventListener('load', updateTopBtn);
+}
 
 /* 연결 설정 */
 const dlg = $('connDlg');

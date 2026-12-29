@@ -27,6 +27,7 @@ LUKA의 하루(루틴·공부·보너스)를 엄마가 폰/PC에서 한눈에 �
 - **오늘의 공부**: 항목별 완료 시각 · 타이머(소요/목표 · 달성/부족) · `🎯 시작 목표`
 - **보너스 기록**: 🍚 식사에 집중했어요 · 🔥 마음 스킬 n/3 · 💪 스스로 했어요 (마지막 완료 시각)
 - **미연결 상태**: 상단 안내 + 시안 예시 데이터 미리보기(실제 기록 아님)
+- **⬆️ 맨 위로 버튼**(오른쪽 아래 · v1.2.1-r9): 240px 넘게 내려가면 원형 화살표 + `맨 위로` 알약 버튼이 떠오르고, 누르면 부드럽게 맨 위로 이동해 다시 숨겨집니다
 
 ## ⏳ 원격 윤박사 타임머신 (v1.1.0)
 
@@ -151,5 +152,5 @@ state.study.mealDates · selfDates · state.mind
 ## 파일
 
 - `index.html` — 앱 본체(단일 HTML, Pretendard CDN만 사용)
-- `manifest.webmanifest` · `sw.js` (`routine-check-v1.2.1-r8`) · `icon-192.png` · `icon-512.png` · `icon-maskable-192.png` · `icon-maskable-512.png` · `apple-touch-icon.png` (아이콘 1안 웜 아이보리 · 오트밀 크림 바탕 + 웜 골드 체크 링 + 딥 슬레이트 「루틴」「체크」 두 줄, 경로에 `?v=4` — 설치된 앱을 지우지 않고 아이콘만 갱신되도록 판을 올림)
+- `manifest.webmanifest` · `sw.js` (`routine-check-v1.2.1-r9`) · `icon-192.png` · `icon-512.png` · `icon-maskable-192.png` · `icon-maskable-512.png` · `apple-touch-icon.png` (아이콘 1안 웜 아이보리 · 오트밀 크림 바탕 + 웜 골드 체크 링 + 딥 슬레이트 「루틴」「체크」 두 줄, 경로에 `?v=4` — 설치된 앱을 지우지 않고 아이콘만 갱신되도록 판을 올림)
 - `.nojekyll` — GitHub Pages 그대로 서빙
