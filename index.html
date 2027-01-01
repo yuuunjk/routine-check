@@ -394,6 +394,13 @@ h1,h2,h3{margin:0;font-weight:700}
 .daybar .db[data-s="ing"] .s{color:var(--amber)}
 .daybar .db[data-s="idle"] .s{color:var(--muted)}
 .daybar .db[data-s="none"] .n,.daybar .db[data-s="none"] .s{color:var(--faint)}
+/* v1.2.1-r10 — 🛋️ 오늘 쉬기 적용 중: 요약 줄을 한 칸으로 채워 차분한 세이지 톤으로 보여 준다 */
+.daybar .db[data-s="rest"]{flex:1 1 100%;cursor:default;background:#EEF5EB;color:#2F5D45}
+.daybar .db[data-s="rest"]:hover{background:#EEF5EB}
+.daybar .db[data-s="rest"]:active{transform:none}
+.daybar .db[data-s="rest"] .n{color:#2F5D45;font-weight:700}
+.rcrow-rest .rrest-on.on{background:#2F6B4A;border-color:#2F6B4A;color:#fff}
+.rcrow-rest .rrest-on.on:hover{background:#285C40;border-color:#285C40}
 .card.hl{outline:2px solid var(--sage-line);outline-offset:2px}
 .card{scroll-margin-top:10px}
 @media (max-width:560px){
@@ -906,6 +913,16 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
           <span class="rchint">오늘 하루만 이 모드로 루틴을 보여 줘요</span>
           <span class="rcmsg" id="rcMsgMode" role="status" aria-live="polite"></span>
         </div>
+        <!-- v1.2.1-r10 — 🛋️ 오늘 쉬기: 하루 통째로 루틴을 쉬는 날 (켜기 / 해제 · 오늘 하루만 · 내일은 저절로 평소 루틴으로) -->
+        <div class="rcrow rcrow-rest">
+          <span class="rcl">오늘 쉬기</span>
+          <span class="rcgrp" role="group" aria-label="오늘 쉬기">
+            <button type="button" class="tmchip rrest-on" data-rest="on" aria-pressed="false">🛋️ 오늘 쉬기</button>
+            <button type="button" class="tmchip rrest-off" data-rest="off" aria-pressed="false">▶️ 오늘 쉬기 해제</button>
+          </span>
+          <span class="rchint">오늘 하루 루틴을 통째로 쉬어요 · 내일은 평소 루틴으로 돌아와요</span>
+          <span class="rcmsg" id="rcMsgRest" role="status" aria-live="polite"></span>
+        </div>
       </div>
       <!-- v1.2.1-r3 — 🔓 앱 잠금: 아이 태블릿의 세 앱(두뇌게임·트랜스포머·오늘의 경기장)을 앱마다 🔒 잠금 · 🔓 열기 한 쌍으로
            v1.2.1-r8 — 🧠 두뇌게임 줄에 오늘 사용 시간(24 / 30분 사용 · 남은 6분)과 ＋10/20/30분 연장 버튼 -->
@@ -1125,6 +1142,13 @@ dialog::backdrop{background:rgba(24,35,45,.42)}
        그 밖에는 10초 폴링·신호 확인(ack) 폴링과 함께 갱신한다.
      · ＋10분 · ＋20분 · ＋30분 버튼은 신호 파일(2099-12-31) state.ctl.cmds 에 kind:'brain_extend', minutes 를 쌓는다
        (targetDate 오늘 · 오늘 합계 +120분까지). 태블릿이 적용하면 확인 파일의 ctl 에 id 가 들어오고 버튼에 ✅ 가 뜬다.
+     · Apps Script 변경 없음 — 기존 backupGet/backupSave 의 2099-12-30 · 2099-12-31 자리를 그대로 쓴다.
+   v1.2.1-r10 — 🛋️ 오늘 쉬기 — 공휴일·여행 때 하루 통째로 루틴 쉬기 (2027-01-01 · 화면 판 v1.2.1 그대로 · sw 캐시 routine-check-v1.2.1-r10)
+     · 📋 모드 탭에 [🛋️ 오늘 쉬기] · [▶️ 오늘 쉬기 해제] 한 쌍을 더한다.
+       신호 파일(2099-12-31) state.ctl.cmds 에 kind:'rest', on:true|false (targetDate 오늘) 를 쌓는다 — 기존 ctl 통로 그대로.
+       태블릿 루틴 앱이 그 자리에서 휴식 카드로 바꾸고 확인 파일(2099-12-30) ctl 에 id 를 적으면 그 줄이 '✅ 반영했어요' 로 바뀐다.
+     · 오늘 rest 명령 중 ts 가 가장 큰 것의 on 이 지금 상태 — 켜져 있으면 맨 위 오늘 상태 1줄 요약(#dayBar)이
+       '🛋️ 오늘 쉬기 적용 중' 한 칸으로 바뀌고, 날짜가 바뀌면 신호의 targetDate(어제)와 달라져 저절로 꺼진다.
      · Apps Script 변경 없음 — 기존 backupGet/backupSave 의 2099-12-30 · 2099-12-31 자리를 그대로 쓴다.
    v1.2.0 — ⏰ 시간·연장 · 📋 모드: 2안 탭 전환형 원격 패널 (2026-12-26)
      · #tmBar 를 세그먼트 탭(⏳ 타임머신 | ⏰ 시간·연장 | 📋 모드) 구조로 바꿈 — 타임머신 기능·문구 그대로.
@@ -1889,6 +1913,14 @@ function dayBarState(r, done, total, none){
 function renderDayBar(){
   const bar = $('dayBar');
   if(!bar) return;
+  /* v1.2.1-r10 — 🛋️ 오늘 쉬기 적용 중: 오늘 날짜면 요약 줄을 한 칸으로 채워 알린다 */
+  if(ui.sel === todayKey() && rcTodayRest()){
+    bar.dataset.rest = '1';
+    bar.innerHTML = `<span class="db" data-s="rest" role="status" aria-label="🛋️ 오늘 쉬기 적용 중 — 오늘은 루틴을 통째로 쉬어요">` +
+      `<span class="e" aria-hidden="true">🛋️</span><span class="n">오늘 쉬기 적용 중</span></span>`;
+    return;
+  }
+  bar.dataset.rest = '';
   const r = rec(ui.sel);
   const cells = [
     { k:'morning', e:'☀️', n:'아침', done:r.morning.done, total:r.morning.total },
@@ -2821,6 +2853,12 @@ function rcTodayClock(){
   const last = list[list.length - 1];
   return last.hhmm ? String(last.hhmm) : null;
 }
+/* v1.2.1-r10 — 🛋️ 오늘 쉬기: 오늘 날짜의 rest 명령 중 가장 마지막 것의 on 값 (없으면 false) */
+function rcTodayRest(){
+  const list = rcTodayCmds().filter(c => c.kind === 'rest');
+  if(!list.length) return false;
+  return list[list.length - 1].on !== false;
+}
 
 /* 신호 파일의 지금 state (지워진 상태도 그대로 돌려준다 — ctl 칸을 읽으려고) */
 async function rcSignalGet(){
@@ -2885,6 +2923,7 @@ function rcSetMsg(id, k, text){
 function rcTabMsg(tab){
   if(rcFlash && rcFlash.tab === tab && Date.now() < rcFlash.until) return { k: rcFlash.k, text: rcFlash.text };
   const mine = c => (tab === 'mode') ? c.kind === 'mode'
+                    : (tab === 'rest') ? c.kind === 'rest'
                     : (tab === 'unlock') ? !!RC_UNLOCK_KINDS[c.kind]
                     : (c.kind === 'ext' || c.kind === 'clock');
   const pend = rcPending().filter(mine);
@@ -2935,6 +2974,14 @@ function rcRender(){
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
     b.disabled = !can;
   });
+  /* v1.2.1-r10 — 🛋️ 오늘 쉬기: 오늘 rest 명령이 켜져 있을 때만 [🛋️ 오늘 쉬기] 가 눌린 모양 · [▶️ 오늘 쉬기 해제] 는 해제 동작 버튼 */
+  const restOn = rcTodayRest();
+  panel.querySelectorAll('[data-rest]').forEach(b => {
+    const on = restOn && b.dataset.rest === 'on';
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.disabled = !can;
+  });
   const inp = $('rcTime'), apply = $('rcApply'), reset = $('rcClockReset'), hint = $('rcClockHint');
   const clock = rcTodayClock();
   if(inp) inp.disabled = !can;
@@ -2957,8 +3004,10 @@ function rcRender(){
   rcRenderBrain(connected);                    /* v1.2.1-r8 — 두뇌게임 오늘 사용 시간 · 연장 버튼 */
   const mt = rcTabMsg('time'); rcSetMsg('rcMsg', mt.k, mt.text);
   const mm = rcTabMsg('mode'); rcSetMsg('rcMsgMode', mm.k, mm.text);
+  const mr = rcTabMsg('rest'); rcSetMsg('rcMsgRest', mr.k, mr.text);
   const mu = rcTabMsg('unlock'); rcSetMsg('rcMsgUnlock', mu.k, mu.text);
   const muRow = $('rcMsgUnlockRow'); if(muRow) muRow.hidden = !mu.text;
+  try{ renderDayBar(); }catch(e){}   /* v1.2.1-r10 — 🛋️ 오늘 쉬기 적용 중 배지 */
 }
 function rcNewId(){ return 'rc' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 /* v1.2.1 — 🔓 앱 잠금 원격 제어: 두뇌게임 · 트랜스포머 · 오늘의 경기장 (잠금 🔒 / 열기 🔓) */
@@ -3074,7 +3123,7 @@ function rcSupersede(out, cmd){
     }
   });
 }
-function rcCmdTab(kind){ return kind === 'mode' ? 'mode' : (RC_UNLOCK_KINDS[kind] ? 'unlock' : 'time'); }
+function rcCmdTab(kind){ return kind === 'rest' ? 'rest' : kind === 'mode' ? 'mode' : (RC_UNLOCK_KINDS[kind] ? 'unlock' : 'time'); }
 async function rcSend(kind, extra){
   if(rcBusy) return false;
   const tab = rcCmdTab(kind);
@@ -3151,6 +3200,13 @@ function rcClickMode(mode){
   if(rcTodayMode(rT.mode) === mode){ rcFlashSet('mode', '', '', 0); return; }
   rcSend('mode', { mode });
 }
+/* v1.2.1-r10 — 🛋️ 오늘 쉬기: 오늘 하루 루틴을 통째로 쉰다(on) / 평소 루틴으로 돌아온다(off) */
+function rcClickRest(on){
+  if(rcBusy) return;
+  on = !!on;
+  if(rcTodayRest() === on){ rcFlashSet('rest', '', '', 0); return; }
+  rcSend('rest', { on });
+}
 function rcClickClock(reset){
   if(rcBusy) return;
   if(reset){ rcSend('clock', { hhmm: '' }); return; }
@@ -3173,6 +3229,8 @@ function rcClickClock(reset){
     if(extB){ if(!extB.disabled) rcClickExt(Number(extB.dataset.ext) || 10); return; }
     const modeB = el.closest('[data-mode]');
     if(modeB){ if(!modeB.disabled) rcClickMode(modeB.dataset.mode); return; }
+    const restB = el.closest('[data-rest]');
+    if(restB){ if(!restB.disabled) rcClickRest(restB.dataset.rest === 'on'); return; }
     const unlockB = el.closest('[data-unlock]');
     if(unlockB){ if(!unlockB.disabled) rcClickUnlock(unlockB.dataset.unlock); return; }
     const bextB = el.closest('[data-brain-ext]');
